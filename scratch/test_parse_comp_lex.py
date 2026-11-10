@@ -1,6 +1,6 @@
 import re
 
-with open('C:/Users/Hp/Documents/Gaddi-Python-Language/scratch/comp_lex_bharmauri_raw.txt', 'r', encoding='utf-8') as f:
+with open('scratch/comp_lex_bharmauri_raw.txt', 'r', encoding='utf-8') as f:
     text = f.read()
 
 # Let's inspect pages and extract entries

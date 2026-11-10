@@ -327,13 +327,13 @@ A total of **3,859 raw candidates** were extracted from primary source full-text
 
 | Metric | Expansion 4 Baseline | Expansion 5 Current | Net Growth | Growth Status |
 | :--- | :---: | :---: | :---: | :---: |
-| **Total Multilingual Entries** | 2,432 entries | **3,771 entries** | +1,339 entries | +55.1% |
-| **Unique Devanagari Lemmas** | 2,311 unique lemmas | **3,423 unique lemmas** | +1,112 unique lemmas | +48.1% |
-| **Total Multilingual Senses** | 2,489 senses | **3,828 senses** | +1,339 senses | +53.8% |
-| **English Translation Coverage** | 2,489 senses (100.0%) | **3,828 senses (100.0%)** | +1,339 senses | 100% Attested / Equivalent |
-| **Hindi Translation Coverage** | 2,489 senses (100.0%) | **3,828 senses (100.0%)** | +1,339 senses | 100% Attested / Equivalent |
-| **Assamese Translation Coverage**| 2,489 senses (100.0%) | **3,828 senses (100.0%)** | +1,339 senses | 100% Standard Equivalent |
-| **Bengali Translation Coverage** | 2,489 senses (100.0%) | **3,828 senses (100.0%)** | +1,339 senses | 100% Standard Equivalent |
+| **Total Multilingual Entries** | 2,432 entries | **3,992 entries** | +1,560 entries | +64.1% |
+| **Unique Devanagari Lemmas** | 2,311 unique lemmas | **3,642 unique lemmas** | +1,331 unique lemmas | +57.6% |
+| **Total Multilingual Senses** | 2,489 senses | **4,049 senses** | +1,560 senses | +62.7% |
+| **English Translation Coverage** | 2,489 senses (100.0%) | **4,049 senses (100.0%)** | +1,560 senses | 100% Attested / Equivalent |
+| **Hindi Translation Coverage** | 2,489 senses (100.0%) | **4,049 senses (100.0%)** | +1,560 senses | 100% Attested / Equivalent |
+| **Assamese Translation Coverage**| 2,489 senses (100.0%) | **4,049 senses (100.0%)** | +1,560 senses | 100% Standard Equivalent |
+| **Bengali Translation Coverage** | 2,489 senses (100.0%) | **4,049 senses (100.0%)** | +1,560 senses | 100% Standard Equivalent |
 | **Resource Sync Parity** | (True, []) | **(True, [])** | 0 discrepancies | 100% Byte Parity |
 | **Blocking Validation Errors** | 0 errors | **0 blocking errors** | 0 errors | Full Schema Conformity |
 
@@ -341,16 +341,15 @@ A total of **3,859 raw candidates** were extracted from primary source full-text
 
 ### C. Disaggregated Evidence Breakdown (Expansion 5)
 
-Across all **3,828 senses** in data/dictionary_multilingual.json:
+Across all **4,049 senses** in data/dictionary_multilingual.json:
 
 | Evidence Status | Sense Count | Percentage | Provenance & Evidentiary Character |
 | :--- | :---: | :---: | :--- |
-| source_attested (Category A) | **1,164 senses** | 30.4% | Directly attested in published monograph text and tables (Census 2023 LSI, Dar & Sheikh 2022, Mehta 2019). |
-| cross_source_supported (Category B) | **160 senses** | 4.2% | Corroborated across two or more independent published sources. |
-| 	ranslation_equivalent (Category C) | **2,475 senses** | 64.7% | Documented Gaddi headwords with standardized transfer equivalents in HI, AS, and BN (Census 2023, Kumari 2026, Grierson 1916, Bailey 1908, Radha 2020, Zoller 2023). |
-|
-eeds_review (Category D) | **29 senses** | 0.8% | Quarantined Dar & Sheikh kinship variants and Mehta inflected verbal tokens. |
-| **Total** | **3,828 senses** | **100.0%** | **Strict disaggregation across all records** |
+| source_attested (Category A) | **1,385 senses** | 34.2% | Directly attested in published monograph text and tables (Census 2023 LSI, Dar & Sheikh 2022, Mehta 2019, Bailey 1908, Kumari 2026, Grierson 1916). |
+| cross_source_supported (Category B) | **179 senses** | 4.4% | Corroborated across two or more independent published sources (including Zoller 2023 comparative cognates). |
+| translation_equivalent (Category C) | **2,411 senses** | 59.5% | Documented Gaddi headwords with standardized transfer equivalents in HI, AS, and BN (Census 2023, Kumari 2026, Grierson 1916, Bailey 1908). |
+| needs_review (Category D) | **74 senses** | 1.8% | Quarantined Dar & Sheikh kinship variants (25), Mehta TAM verbal tokens (4), and Radha et al. ethnobotanical candidates (45). |
+| **Total** | **4,049 senses** | **100.0%** | **Strict disaggregation across all records** |
 
 ---
 
@@ -360,34 +359,36 @@ Strict geographic segregation is maintained between Himachal Pradesh comparative
 
 | Variety Identifier | Variety Name | State / Region | Entry Count | Percentage |
 | :--- | :--- | :--- | :---: | :---: |
-| hp_chamba_bharmaur | Bharmauri Gaddi | Himachal Pradesh (Chamba) | **1,938 entries** | 51.4% |
-| hp_kangra_palampur | Kangra Gaddi | Himachal Pradesh (Kangra) | **1,712 entries** | 45.4% |
-| jk_doda_bhadarwah | Bhadarwah-Saraj Gaddi | Jammu & Kashmir (Doda) | **121 entries** | 3.2% |
-| **Total** | | | **3,771 entries** | **100.0%** |
+| hp_chamba_bharmaur | Bharmauri Gaddi | Himachal Pradesh (Chamba) | **2,135 entries** | 53.5% |
+| hp_kangra_palampur | Kangra Gaddi | Himachal Pradesh (Kangra) | **1,736 entries** | 43.5% |
+| jk_doda_bhadarwah | Bhadarwah-Saraj Gaddi | Jammu & Kashmir (Doda) | **121 entries** | 3.0% |
+| **Total** | | | **3,992 entries** | **100.0%** |
 
-All 121 jk_doda_bhadarwah entries derive strictly from Dar & Sheikh (2022) with erified_jk_lexical or
-eeds_review classification. Zero entries conflate J&K with Himachal varieties.
+All 121 jk_doda_bhadarwah entries derive strictly from Dar & Sheikh (2022) with verified_jk_lexical or needs_review classification. Zero entries conflate J&K with Himachal varieties.
 
 ---
 
 ### E. Primary Source Accounting (Expansion 5)
 
-The primary sources for all 3,771 entries break down as follows:
+The primary sources for all 3,992 entries break down as follows:
 
 | Source Identifier | Source Short Citation | Credibility Tier | Primary Entry Count | Primary Focus / Contribution |
 | :--- | :--- | :---: | :---: | :--- |
-| census_2023_lsi | Census of India / Language Division (2023) | Tier 2 | **1,731 entries** | Systematic comparative lexicon tables and Bharmauri/Kangri survey word lists. |
-| kumari_2026 | Kumari et al., UCL Press (2026) | Tier 1 | **918 entries** | Descriptive grammar lexicon, morphosyntax tokens, and glossed texts. |
-| grierson_1916 | Grierson, LSI Vol. 9 Pt. 4 (1916) | Tier 2 | **522 entries** | Historical Gaddi vocabulary, peculiar Bharmauri word list, and Takri specimens. |
+| census_2023_lsi | Census of India / Language Division (2023) | Tier 2 | **1,843 entries** | Systematic comparative lexicon tables and Bharmauri/Kangri survey word lists. |
+| kumari_2026 | Kumari et al., UCL Press (2026) | Tier 1 | **942 entries** | Descriptive grammar lexicon, morphosyntax tokens, and glossed texts. |
+| grierson_1916 | Grierson, LSI Vol. 9 Pt. 4 (1916) | Tier 2 | **543 entries** | Historical Gaddi vocabulary, peculiar Bharmauri word list, and Takri specimens. |
 | census_2011 | Census of India (2011) | Tier 3 | **315 entries** | Demographic survey vocabulary and baseline community items. |
 | dar_sheikh_2022 | Dar & Sheikh, AMU AJL (2022) | Tier 1 | **121 entries** | Authentic J&K Bhadarwah-Saraj kinship, calendar, and seasonal vocabulary. |
-| ailey_1908 | Bailey, Royal Asiatic Society (1908) | Tier 2 | **48 entries** | Historical northern Himalayan comparative glossary and tonal phonology notes. |
-|
-adha_2020 | Radha et al., J. Ethnobiol. Ethnomed. (2020) | Tier 3 | **45 entries** | Ethnobotanical wild edible plant names, parts consumed, and preparation terms. |
+| bailey_1908 | Bailey, Royal Asiatic Society (1908) | Tier 2 | **96 entries** | Historical northern Himalayan comparative glossary and tonal phonology notes. |
+| radha_2020 | Radha et al., J. Ethnobiol. Ethnomed. (2020) | Tier 3 | **45 entries** | Ethnobotanical wild edible plant names, parts consumed, and preparation terms (quarantined to needs_review). |
 | jambu_cdial_gaddi | Turner CDIAL / Jambu Aggregator (2026) | Tier 4 | **29 entries** | Classical Indo-Aryan etymological cognates verified against primary sources. |
 | mehta_2019 | Mehta, IJELLH (2019) | Tier 1 | **23 entries** | Elicited verbal morphology stems and TAM marker tokens. |
 | zoller_2023 | Zoller, Indus Kohistani Grammar (2023) | Tier 1 | **19 entries** | Comparative Western Pahari historical cognates and phonological archaisms. |
-| **Total** | | | **3,771 entries** | |
+| shashi_1977 | Shashi, S.S. (1977) | Tier 2 | **9 entries** | Traditional pastoral dress, shearing, and social customs of Chamba Gaddis. |
+| chakraborty_2024 | Chakraborty, P. (2024) | Tier 2 | **4 entries** | Shiv Nawala sacred terminology and consecrated offerings. |
+| plsi_vol12_2014 | PLSI Himachal Pradesh (2014) | Tier 2 | **2 entries** | Traditional musical instruments and pass festival trumpets. |
+| chandar_2024 | Chandar, S. (2024) | Tier 2 | **1 entry** | Gaddi silver jewellery and traditional adornment. |
+| **Total** | | | **3,992 entries** | |
 
 ---
 
@@ -397,32 +398,30 @@ All 18 standardized domains are populated across the expanded corpus:
 
 | Semantic Domain | Entry Count | Representative Lexemes |
 | :--- | :---: | :--- |
-|
-ature_weather_geography | 966 | पाणी (water), धुप्प (sunlight), बर्खा (rain), हेउँ (snow), खाड (stream), धार (ridge) |
-| home_and_surroundings | 457 | घर (house), बौहड़ (upper storey), बेही (veranda), झोल (bag), बुआहा (door) |
-|
-umbers_and_time | 408 | अख (1), दो (2), सोमवार (Mon), चेतर (Chaitra), नरसों (3 days ago), सांझ (evening) |
-| common_actions_and_verbs | 376 | खाणा (eat), पीणा (drink), हँसणा (laugh), जाणा (go), चलणा (walk), देणा (give) |
-| people_family_relationships | 270 | बापू (father), अम्मा (mother), गगरू (son), कोडे (daughter), भांज (nephew) |
-| descriptive_adjectives | 230 | बड़ा (big), हल्का (light), साफ (clean), खरा (good), लमम (tall), मट्ठा (slow) |
-| ody_and_health | 198 | अक्ख (eye), कन्न (ear), नक्क (nose), हथ (hand), नेহ (nail), गोडा (knee) |
-| social_life_and_culture | 151 | शिवरात्रि (Shivratri), घदेशी (Gaddis), गद्दर (pastoral root), ढोल (drum), नाटी (folk dance) |
-| nimals_birds_insects | 141 | घोड़ा (horse), कुत्ता (dog), भेड (sheep), बकरी (goat), हरण (deer), चील (eagle) |
-| directions_and_movement | 141 | अग्गे (forward), पिचुवा (behind), नीचा (below), हाणा (climb), उभय (above) |
-| plants_and_crops | 99 | रुख (tree), पत (leaf), सेउ (apple), अम्ब (mango), कंगणी (foxtail millet), जम्बू (wild allium) |
-| work_occupations_and_tools | 86 | फाल (blade), द्राठी (sickle), खडे (handloom), कुल्लू (spindle), कम्म (work) |
-| ood_and_cooking | 63 | रोत्ती (roti), कछछोउल (uncooked rice), कू (well water), मिसरी (sugar), सत्तू (roasted barley) |
-| greetings_and_expressions | 59 | कजो (why?), किआ (what?), ऐ मनु (O mother!), ऐ लरि (O sister!), भला (well) |
-| colors_shapes_and_space | 37 | कल (black), लल फल (blood red), चमकीला (bright), चौड़ा (wide), गोल (round) |
-| education_and_learning | 35 | चिट्ठी (letter), पर्न (read), लिखणा (write), गिनना (count), किताब (book) |
-| griculture_and_pastoral_life| 28 | मालक (flock owner), हड़वारी (pastoral shelter), हल (plough), धरियाल (shepherd) |
-| clothing_and_adornment | 26 | गाड़ू (patterned blanket), बगḷऊ (leather pouch), मेखल (waistband), चोला (woolen robe) |
-| **Total** | **3,771** | **18 Standardized Domains** |
+| nature_weather_geography | 977 | पाणी (water), धुप्प (sunlight), बर्खा (rain), हेउँ (snow), खाड (stream), धार (ridge) |
+| home_and_surroundings | 467 | घर (house), बौहड़ (upper storey), बेही (veranda), झोल (bag), बुआहा (door) |
+| numbers_and_time | 427 | अख (1), दो (2), सोमवार (Mon), चेतर (Chaitra), नरसों (3 days ago), सांझ (evening) |
+| common_actions_and_verbs | 407 | खाणा (eat), पीणा (drink), हँसणा (laugh), जाणा (go), चलणा (walk), देणा (give) |
+| people_family_relationships | 295 | बापू (father), अम्मा (mother), गगरू (son), कोडे (daughter), भांज (nephew) |
+| descriptive_adjectives | 242 | बड़ा (big), हल्का (light), साफ (clean), खरा (good), लमम (tall), मट्ठा (slow) |
+| body_and_health | 217 | अक्ख (eye), कन्न (ear), नक्क (nose), हथ (hand), नेহ (nail), गोडा (knee) |
+| social_life_and_culture | 178 | शिवरात्रि (Shivratri), घदेशी (Gaddis), गद्दर (pastoral root), ढोल (drum), नाटी (folk dance) |
+| animals_birds_insects | 157 | घोड़ा (horse), कुत्ता (dog), भेड (sheep), बकरी (goat), हरण (deer), चील (eagle) |
+| directions_and_movement | 145 | अग्गे (forward), पिचुवा (behind), नीचा (below), हाणा (climb), उभय (above) |
+| plants_and_crops | 103 | रुख (tree), पत (leaf), सेउ (apple), अम्ब (mango), कंगणी (foxtail millet), जम्बू (wild allium) |
+| work_occupations_and_tools | 90 | फाल (blade), द्राठी (sickle), खडे (handloom), कुल्लू (spindle), कम्म (work) |
+| food_and_cooking | 70 | रोत्ती (roti), कछछोउल (uncooked rice), कू (well water), मिसरी (sugar), सत्तू (roasted barley) |
+| greetings_and_expressions | 61 | कजो (why?), किआ (what?), ऐ मनु (O mother!), ऐ लरि (O sister!), भला (well) |
+| agriculture_and_pastoral_life | 47 | मालक (flock owner), हड़वारी (pastoral shelter), हल (plough), धरियाल (shepherd) |
+| colors_shapes_and_space | 40 | कल (black), लल फल (blood red), चमकीला (bright), चौड़ा (wide), गोल (round) |
+| education_and_learning | 38 | चिट्ठी (letter), पर्न (read), लिखणा (write), गिनना (count), किताब (book) |
+| clothing_and_adornment | 31 | गाड़ू (patterned blanket), बगḷऊ (leather pouch), मेखल (waistband), चोला (woolen robe) |
+| **Total** | **3,992** | **18 Standardized Domains** |
 
 ---
 
 ### G. Expansion 5 Audit Deliverables
-- **Audit JSON:** [docs/expansion5_lexical_audit.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/expansion5_lexical_audit.json) (3,828 rows).
-- **Audit CSV:** [docs/expansion5_lexical_audit.csv](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/expansion5_lexical_audit.csv) (3,828 rows).
-- **Data File:** [data/dictionary_multilingual.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/data/dictionary_multilingual.json) (3,771 entries).
-- **Package Resource:** [src/gaddi/resources/dictionary_multilingual.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/src/gaddi/resources/dictionary_multilingual.json) (3,771 entries).
+- **Audit JSON:** [docs/expansion5_lexical_audit.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/expansion5_lexical_audit.json) (4,049 rows).
+- **Audit CSV:** [docs/expansion5_lexical_audit.csv](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/expansion5_lexical_audit.csv) (4,049 rows).
+- **Data File:** [data/dictionary_multilingual.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/data/dictionary_multilingual.json) (3,992 entries).
+- **Package Resource:** [src/gaddi/resources/dictionary_multilingual.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/src/gaddi/resources/dictionary_multilingual.json) (3,992 entries).
