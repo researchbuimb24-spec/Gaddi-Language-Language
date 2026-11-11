@@ -196,3 +196,41 @@ To avoid the linguistic error of merging distinct regional varieties without emp
 | `jkaacl_archive` | J&K Culture Academy | Various | Jammu region | Tier 3 (Government) | Oral songs and ritual performances. |
 | `ciil_ldcil` | CIIL Mysore | Ongoing | Western Pahari | Tier 3 (Government) | Corpus data, morphological validation. |
 | `jambu_cdial_gaddi` | Arora et al. (Jambu) | 2026 | Multi-regional | Tier 4 (Aggregator) | Digital lexical index; references resolved to primary monographs. |
+
+---
+
+## 4. Expansion 6 Primary Source Intake & Physical Inspection Audit
+
+In Expansion 6, an independent provenance and physical availability audit was conducted across all intake sources before extraction:
+
+### Primary Source Verification & Local Holdings
+
+1. **Census 2023 (LSI Himachal Pradesh):**
+   - **Local File:** `data/source_intake/LSI_HIMACHAL_PRADESH.pdf` (14.9 MB, 1,159 pages).
+   - **Structure:** Chapter 2 covers Indo-Aryan languages of HP. Section on Bharmauri/Gaddi spans pp. 58–119; section on Kangri spans pp. 235–282. Chapter 5 is Tibeto-Burman.
+   - **Attested Additions (Expansion 6):** 148 new entries extracted directly from the Bharmauri folk tale *The Crow-Hen and the Snake* (pp. 113–115), nominal/pronominal paradigms (pp. 70–85), and traditional mountain agricultural crops (pp. 88–91).
+
+2. **Grierson 1916 (Linguistic Survey of India, Vol. IX, Part IV):**
+   - **Local File:** `data/source_intake/grierson_lsi_vol9_pt4.txt` (1.8 MB).
+   - **Attested Additions (Expansion 6):** 135 new entries extracted from the Gadi grammatical sketch (pp. 791–807), standard comparative word list (pp. 853–865), and vernacular specimens.
+
+3. **Bailey 1908 (Languages of the Northern Himalayas):**
+   - **Local File:** `data/source_intake/bailey_1908_northern_himalayas.txt` (611 KB).
+   - **Attested Additions (Expansion 6):** 27 new entries extracted from the Dharmsala Gadi and Chamba Gadi wordlists and grammar notes (pp. 42–53).
+
+4. **Kumari et al. 2026 (A Grammar of Gaddi):**
+   - **Local File:** `data/source_intake/A_Grammar_of_Gaddi.pdf` (2.5 MB).
+   - **Attested Additions (Expansion 6):** 43 new entries extracted from ethnocultural descriptions, pastoral implements, and botanical terms.
+
+5. **Dar & Sheikh 2022 (Aligarh Journal of Linguistics, Vol. 11):**
+   - **Local File:** `data/source_intake/dar_sheikh_2022.pdf` (326 KB).
+   - **Attested Additions (Expansion 6):** 5 missing lexical entries for J&K Gaddi (*migratory herding routes, wool processing, pastoral gear*), strictly assigned to `jk_doda_bhadarwah` with `verified_jk_lexical` evidence status.
+
+### Non-Deposited Institutional Holdings
+
+The following items are recognized as important scholarly references but are not physically deposited in the local repository:
+- `dar_2022_thesis`: *A Descriptive Study of Gaddi Dialect of Jammu and Kashmir* (Ph.D. dissertation, University of Kashmir). Institutional holding in Srinagar; physical inspection scheduled via university library channels.
+- `dar_ahmad_2024`: *Phonological and Morphosyntactic Features of J&K Gaddi* (Journal offprint). Private offprint.
+- `singh_kumar_2000`: *Ethnobotanical Wisdom of Gaddi Tribe in Western Himalaya* (Physical monograph, Bishen Singh Mahendra Pal Singh, Dehradun). Retained as bibliographic catalogue reference.
+
+*Strict Provenance Rule:* Zero entries were generated from non-deposited sources. All Expansion 6 vocabulary derives 100% from repository-accessible primary texts.

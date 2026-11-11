@@ -50,8 +50,15 @@ from gaddi.registry import (
 )
 from gaddi.sync import check_resource_sync, sync_resources
 from gaddi.validator import GaddiValidator
+from gaddi.transliteration import (
+    devanagari_to_roman,
+    devanagari_to_takri,
+    roman_to_devanagari,
+    takri_to_devanagari,
+    transliterate,
+)
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __author__ = "Gaddi Language Project Contributors"
 __license__ = "MIT (Software); See DATA-LICENSE.md for Data Terms"
 
@@ -128,9 +135,13 @@ def lookup(
     headword: str,
     jk_only: bool = False,
     script: Optional[str] = None,
+    variety_id: Optional[str] = None,
+    pool: Optional[List[LexicalEntry]] = None,
 ) -> List[LexicalEntry]:
     """Look up a Gaddi headword across Devanagari, Perso-Arabic, Latin/IPA, or Takri."""
-    return _default_dictionary.lookup(headword, jk_only=jk_only, script=script)
+    return _default_dictionary.lookup(
+        headword, jk_only=jk_only, script=script, variety_id=variety_id, pool=pool
+    )
 
 
 def translate(
@@ -169,6 +180,9 @@ def search(
     include_comparative: bool = True,
     include_cultural: bool = True,
     include_unverified: bool = False,
+    include_multilingual: bool = False,
+    variety_id: Optional[str] = None,
+    pos: Optional[str] = None,
 ) -> List[LexicalEntry]:
     """Universal multi-lingual search across headwords, senses, and metadata."""
     return _default_dictionary.search(
@@ -177,6 +191,9 @@ def search(
         include_comparative=include_comparative,
         include_cultural=include_cultural,
         include_unverified=include_unverified,
+        include_multilingual=include_multilingual,
+        variety_id=variety_id,
+        pos=pos,
     )
 
 
@@ -413,6 +430,24 @@ __all__ = [
     "search_multilingual",
     "lookup_assamese",
     "lookup_bengali",
+    "lookup_english",
+    "lookup_hindi",
+    "lookup_urdu",
+    "lookup_punjabi",
+    "lookup_dogri",
+    "filter_by_variety",
+    "filter_by_pos",
+    "filter_by_evidence_status",
+    "get_homonyms",
+    "transliterate",
+    "devanagari_to_roman",
+    "roman_to_devanagari",
+    "devanagari_to_takri",
+    "takri_to_devanagari",
+    "get_stories",
+    "get_songs",
+    "get_proverbs",
+    "get_oral_history",
 ]
 
 
@@ -545,3 +580,68 @@ def lookup_assamese(query: str, exact: bool = False) -> List[LexicalEntry]:
 def lookup_bengali(query: str, exact: bool = False) -> List[LexicalEntry]:
     """Search Bengali definitions and glosses for matching Gaddi entries."""
     return _default_dictionary.lookup_bengali(query, exact=exact)
+
+
+# -----------------------------------------------------------------------------
+# Additional Multilingual Lookups & Filtering Helpers
+# -----------------------------------------------------------------------------
+
+def lookup_english(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+    """Search English definitions and glosses for matching Gaddi entries."""
+    return _default_dictionary.lookup_english(query, exact=exact, jk_only=jk_only)
+
+
+def lookup_hindi(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+    """Search Hindi definitions and glosses for matching Gaddi entries."""
+    return _default_dictionary.lookup_hindi(query, exact=exact, jk_only=jk_only)
+
+
+def lookup_urdu(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+    """Search Urdu definitions and glosses for matching Gaddi entries."""
+    return _default_dictionary.lookup_urdu(query, exact=exact, jk_only=jk_only)
+
+
+def lookup_punjabi(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+    """Search Punjabi definitions and glosses for matching Gaddi entries."""
+    return _default_dictionary.lookup_punjabi(query, exact=exact, jk_only=jk_only)
+
+
+def lookup_dogri(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+    """Search Dogri definitions and glosses for matching Gaddi entries."""
+    return _default_dictionary.lookup_dogri(query, exact=exact, jk_only=jk_only)
+
+
+def filter_by_variety(
+    variety_id: str,
+    dataset: str = "default",
+    pool: Optional[List[LexicalEntry]] = None,
+) -> List[LexicalEntry]:
+    """Filter lexical entries by variety identifier across specified dataset or pool."""
+    return _default_dictionary.filter_by_variety(variety_id, dataset=dataset, pool=pool)
+
+
+def filter_by_pos(
+    part_of_speech: str,
+    dataset: str = "default",
+    pool: Optional[List[LexicalEntry]] = None,
+) -> List[LexicalEntry]:
+    """Filter lexical entries by part of speech."""
+    return _default_dictionary.filter_by_pos(part_of_speech, dataset=dataset, pool=pool)
+
+
+def filter_by_evidence_status(
+    status: Union[str, EvidenceStatus],
+    dataset: str = "default",
+    pool: Optional[List[LexicalEntry]] = None,
+) -> List[LexicalEntry]:
+    """Filter lexical entries by evidence status tier."""
+    return _default_dictionary.filter_by_evidence_status(status, dataset=dataset, pool=pool)
+
+
+def get_homonyms(
+    lemma: Optional[str] = None,
+    variety_id: Optional[str] = None,
+    dataset: str = "multilingual",
+) -> Dict[str, List[LexicalEntry]]:
+    """Return groups of homonymous entries sharing identical Devanagari spelling."""
+    return _default_dictionary.get_homonyms(lemma=lemma, variety_id=variety_id, dataset=dataset)

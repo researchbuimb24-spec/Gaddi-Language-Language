@@ -231,6 +231,13 @@ def build_parser() -> argparse.ArgumentParser:
     # stats (Command 12 Expanded Statistics)
     subparsers.add_parser("stats", aliases=["statistics"], help="Display comprehensive expanded corpus statistics and category metrics.")
 
+    # transliterate
+    trans_parser = subparsers.add_parser("transliterate", help="Transliterate text between Devanagari, Roman (IAST/simple), and Takri scripts.")
+    trans_parser.add_argument("text", help="Text to transliterate.")
+    trans_parser.add_argument("--from-script", "-f", default="devanagari", choices=["devanagari", "latin", "roman", "takri"], help="Source script (default: devanagari).")
+    trans_parser.add_argument("--to-script", "-t", default="latin", choices=["devanagari", "latin", "roman", "takri"], help="Target script (default: latin).")
+    trans_parser.add_argument("--scheme", "-s", default="iast", choices=["iast", "simple"], help="Roman transliteration scheme (default: iast).")
+
     return parser
 
 
@@ -1355,6 +1362,20 @@ def cmd_morphology(subcommand: Optional[str], **kwargs) -> int:
     return 1
 
 
+def cmd_transliterate(
+    text: str,
+    from_script: str = "devanagari",
+    to_script: str = "latin",
+    scheme: str = "iast",
+) -> int:
+    """Execute command-line transliteration between scripts."""
+    from gaddi.transliteration import transliterate
+
+    result = transliterate(text, from_script=from_script, to_script=to_script, scheme=scheme)
+    print(result)
+    return 0
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -1417,6 +1438,8 @@ def main() -> None:
         sys.exit(cmd_sociolinguistics(args.section, args.json))
     elif args.command == "references":
         sys.exit(cmd_references(args.search, args.json))
+    elif args.command == "transliterate":
+        sys.exit(cmd_transliterate(args.text, from_script=args.from_script, to_script=args.to_script, scheme=args.scheme))
     else:
         parser.print_help()
         sys.exit(1)

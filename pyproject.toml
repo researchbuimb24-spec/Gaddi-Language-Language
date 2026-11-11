@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gaddi"
-version = "0.1.0"
-description = "A Python library for the Gaddi language as spoken in Jammu & Kashmir (software MIT; see DATA-LICENSE.md for data terms)"
+version = "1.0.0"
+description = "A comprehensive computational linguistics, translation, and language-documentation library for the Gaddi language (software MIT; see DATA-LICENSE.md for data terms)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 authors = [
     {name = "Gaddi Language Project Contributors"}
 ]
@@ -24,7 +24,7 @@ keywords = [
     "endangered-languages"
 ]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",

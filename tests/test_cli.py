@@ -12,6 +12,7 @@ from gaddi.cli import (
     cmd_search,
     cmd_sources,
     cmd_translate,
+    cmd_transliterate,
     cmd_validate,
     cmd_varieties,
 )
@@ -162,4 +163,16 @@ def test_cli_cmd_export(tmp_path, capsys):
     content = out_csv.read_text(encoding="utf-8")
     assert "lemma_devanagari" in content
     assert "नवाला" in content
+
+
+def test_cli_cmd_transliterate(capsys):
+    ret = cmd_transliterate("गद्दी", from_script="devanagari", to_script="latin", scheme="iast")
+    assert ret == 0
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "gaddī"
+
+    ret_takri = cmd_transliterate("गद्दी", from_script="devanagari", to_script="takri")
+    assert ret_takri == 0
+    captured_takri = capsys.readouterr()
+    assert "\U0001168C" in captured_takri.out
 

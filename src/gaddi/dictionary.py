@@ -752,11 +752,17 @@ class GaddiDictionary:
         query: str,
         jk_only: bool = False,
         script: Optional[str] = None,
+        variety_id: Optional[str] = None,
+        pool: Optional[List[LexicalEntry]] = None,
     ) -> List[LexicalEntry]:
         """Look up Gaddi headwords across Devanagari, Perso-Arabic, Latin/IPA, and Takri."""
-        res = self.lookup_gaddi(query, jk_only=jk_only, script=script)
+        if pool is not None:
+            return self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=pool, variety_id=variety_id)
+        res = self.lookup_gaddi(query, jk_only=jk_only, script=script, variety_id=variety_id)
         if not res and self._unified_entries:
-            res = self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=self._unified_entries)
+            res = self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=self._unified_entries, variety_id=variety_id)
+        if not res and self._multilingual_entries:
+            res = self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=self._multilingual_entries, variety_id=variety_id)
         return res
 
     def lookup_gaddi(
@@ -765,6 +771,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         script: Optional[str] = None,
         pool: Optional[List[LexicalEntry]] = None,
+        variety_id: Optional[str] = None,
     ) -> List[LexicalEntry]:
         """Internal multi-script Gaddi headword matching with diacritic and phonetic tolerance."""
         clean_q = normalize_text(query)
@@ -779,6 +786,8 @@ class GaddiDictionary:
 
         for entry in search_pool:
             if jk_only and not self._is_jk_variety(entry.variety_id):
+                continue
+            if variety_id and entry.variety_id != variety_id:
                 continue
 
             matched = False
@@ -844,6 +853,9 @@ class GaddiDictionary:
         include_comparative: bool = True,
         include_cultural: bool = True,
         include_unverified: bool = False,
+        include_multilingual: bool = False,
+        variety_id: Optional[str] = None,
+        pos: Optional[str] = None,
     ) -> List[LexicalEntry]:
         """Universal multi-lingual, multi-script search with relevance ranking.
 
@@ -874,11 +886,24 @@ class GaddiDictionary:
                     seen_ids.add(e.id)
                     pool.append(e)
 
+        # Add multilingual entries if explicitly requested
+        if include_multilingual and self._multilingual_entries:
+            for e in self._multilingual_entries:
+                if e.id not in seen_ids:
+                    seen_ids.add(e.id)
+                    pool.append(e)
+
         scored_results: List[Tuple[int, LexicalEntry]] = []
 
         for entry in pool:
             # Filter checks
             if jk_only and not self._is_jk_variety(entry.variety_id):
+                continue
+
+            if variety_id and entry.variety_id != variety_id:
+                continue
+
+            if pos and entry.part_of_speech.lower() != pos.lower().strip():
                 continue
 
             if not include_comparative and entry.evidence_status in (
@@ -937,6 +962,10 @@ class GaddiDictionary:
                 score = 600
             elif any(q_lower == (s.definition_en or "").lower().strip(",.()[]{}:;\"' ") for s in senses):
                 score = 590
+            elif any(clean_q == (getattr(s, "definition_as", None) or "").strip("।,;()\"' ") for s in senses):
+                score = 585
+            elif any(clean_q == (getattr(s, "definition_bn", None) or "").strip("।,;()\"' ") for s in senses):
+                score = 585
             elif any(q_lower in [t.strip(",.()[]{}:;\"' ") for t in (s.definition_en or "").lower().split()] for s in senses):
                 score = 580
             # 6. Substring in headword, IPA, or variants
@@ -953,6 +982,10 @@ class GaddiDictionary:
                 score = 400
             elif any(q_lower in (s.definition_en or "").lower() for s in senses):
                 score = 380
+            elif any(clean_q in (getattr(s, "definition_as", None) or "") for s in senses):
+                score = 370
+            elif any(clean_q in (getattr(s, "definition_bn", None) or "") for s in senses):
+                score = 370
             elif any(clean_q in (s.definition_ur or "") for s in senses):
                 score = 350
             # 8. Category / semantic field match
@@ -1226,16 +1259,104 @@ class GaddiDictionary:
     # -------------------------------------------------------------------------
     # Filtering & Analytics
     # -------------------------------------------------------------------------
-    def filter_by_variety(self, variety_id: str) -> List[LexicalEntry]:
-        return [e for e in self._entries if e.variety_id == variety_id]
+    def filter_by_variety(
+        self,
+        variety_id: str,
+        dataset: str = "default",
+        pool: Optional[List[LexicalEntry]] = None,
+    ) -> List[LexicalEntry]:
+        """Filter lexical entries by variety identifier across specified dataset or pool."""
+        if pool is not None:
+            target_pool = pool
+        elif dataset == "multilingual":
+            target_pool = self._multilingual_entries
+        elif dataset == "unified":
+            target_pool = self._unified_entries
+        elif dataset == "all":
+            seen: Set[str] = set()
+            target_pool = []
+            for item in list(self._multilingual_entries) + list(self._unified_entries) + list(self._entries):
+                if item.id not in seen:
+                    seen.add(item.id)
+                    target_pool.append(item)
+        else:
+            target_pool = self._entries
+        return [e for e in target_pool if e.variety_id == variety_id]
 
-    def filter_by_pos(self, part_of_speech: str) -> List[LexicalEntry]:
+    def filter_by_pos(
+        self,
+        part_of_speech: str,
+        dataset: str = "default",
+        pool: Optional[List[LexicalEntry]] = None,
+    ) -> List[LexicalEntry]:
+        """Filter lexical entries by part of speech."""
         pos_clean = part_of_speech.lower().strip()
-        return [e for e in self._entries if e.part_of_speech.lower() == pos_clean]
+        if pool is not None:
+            target_pool = pool
+        elif dataset == "multilingual":
+            target_pool = self._multilingual_entries
+        elif dataset == "unified":
+            target_pool = self._unified_entries
+        elif dataset == "all":
+            seen: Set[str] = set()
+            target_pool = []
+            for item in list(self._multilingual_entries) + list(self._unified_entries) + list(self._entries):
+                if item.id not in seen:
+                    seen.add(item.id)
+                    target_pool.append(item)
+        else:
+            target_pool = self._entries
+        return [e for e in target_pool if (e.part_of_speech or "").lower() == pos_clean]
 
-    def filter_by_evidence_status(self, status: Union[str, EvidenceStatus]) -> List[LexicalEntry]:
+    def filter_by_evidence_status(
+        self,
+        status: Union[str, EvidenceStatus],
+        dataset: str = "default",
+        pool: Optional[List[LexicalEntry]] = None,
+    ) -> List[LexicalEntry]:
+        """Filter lexical entries by evidence status tier."""
         stat_val = status.value if isinstance(status, EvidenceStatus) else str(status)
-        return [e for e in self._entries if e.evidence_status == stat_val]
+        if pool is not None:
+            target_pool = pool
+        elif dataset == "multilingual":
+            target_pool = self._multilingual_entries
+        elif dataset == "unified":
+            target_pool = self._unified_entries
+        elif dataset == "all":
+            seen: Set[str] = set()
+            target_pool = []
+            for item in list(self._multilingual_entries) + list(self._unified_entries) + list(self._entries):
+                if item.id not in seen:
+                    seen.add(item.id)
+                    target_pool.append(item)
+        else:
+            target_pool = self._entries
+        return [e for e in target_pool if e.evidence_status == stat_val]
+
+    def get_homonyms(
+        self,
+        lemma: Optional[str] = None,
+        variety_id: Optional[str] = None,
+        dataset: str = "multilingual",
+    ) -> Dict[str, List[LexicalEntry]]:
+        """Return groups of homonymous entries sharing identical Devanagari spelling."""
+        target_pool = (
+            self._multilingual_entries
+            if dataset == "multilingual"
+            else self._unified_entries if dataset == "unified" else self._entries
+        )
+        groups: Dict[str, List[LexicalEntry]] = {}
+        for e in target_pool:
+            if variety_id and e.variety_id != variety_id:
+                continue
+            lem = normalize_text(e.lemma_devanagari or "").strip()
+            if not lem:
+                continue
+            if lemma and lem != normalize_text(lemma).strip():
+                continue
+            groups.setdefault(lem, []).append(e)
+
+        return {k: v for k, v in groups.items() if len(v) > 1}
 
     def get_verified_jk_lexical_entries(self) -> List[LexicalEntry]:
         """Return all entries that are verified J&K linguistic lexical items."""

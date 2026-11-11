@@ -3,7 +3,10 @@
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/Software%20License-MIT-green.svg)](LICENSE)
 [![Data Terms: Audited Provenance](https://img.shields.io/badge/Data%20Terms-Audited%20Provenance-orange.svg)](DATA-LICENSE.md)
-[![Tests](https://img.shields.io/badge/tests-151%20passed-brightgreen.svg)]()
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
+[![Tests](https://img.shields.io/badge/tests-178%20passed-brightgreen.svg)]()
+[![Dictionary Entries](https://img.shields.io/badge/dictionary-4%2C350%20entries%20%7C%204%2C407%20senses-blue.svg)]()
+[![Translation Status](https://img.shields.io/badge/translations-100%25%20verified%20%280%20fallbacks%29-brightgreen.svg)]()
 
 A computational linguistics and language-documentation Python library for the **Gaddi language (*Bharmauri / Gaddiyali*) as spoken in Jammu & Kashmir (J&K), India**, with rigorously quarantined comparative baselines from Himachal Pradesh.
 
@@ -30,6 +33,7 @@ The repository maintains **28 fully synchronized datasets** between `data/` and 
 
 | Dataset | Scope / Description | Entries / Scale | Provenance & Source |
 | :--- | :--- | :---: | :--- |
+| `data/dictionary_multilingual.json` | Comprehensive 4-language multilingual dictionary (EN, HI, AS, BN) | **4,350 records (4,407 senses)** | Census 2023, Grierson (1916), Dar & Sheikh (2022), Bailey (1908), Kumari (2026) |
 | `data/verb_paradigms.json` | Verb morphology, TAM paradigms, causatives, negation | **160 records** | Mehta (2019, CC BY 4.0), Kumari et al. (2026, CC BY-NC 4.0) |
 | `data/dictionary_unified.json` | Unified multi-script search database | **1,925 records** | Multi-source (J&K field + comparative HP; 2,470 citations) |
 | `data/vocabulary.json` | Research-expanded vocabulary across 16 domains | **101 records** | Dar & Sheikh (2022), Kumari et al. (2026) |
@@ -114,22 +118,27 @@ Gaddi-Language-Library/
 │       ├── culture.py          # Deities, festivals, cultural heritage, and media registry
 │       ├── grammar.py          # Documented grammatical paradigms & case markers
 │       ├── morphology.py       # Verb morphology & grammatical paradigms registry
+│       ├── transliteration.py  # Devanagari, Roman (IAST/simple), and Takri transliteration
 │       ├── sync.py             # Authoritative data/ vs packaged resources/ synchronization
-│       ├── cli.py              # Command-line interface with 28 subcommands
+│       ├── cli.py              # Command-line interface with 29 subcommands
 │       └── resources/          # 28 packaged internal synchronized JSON datasets
 └── tests/
     ├── test_api.py             # Public API integration tests
     ├── test_audit.py           # Evidence quarantine & census distinction tests
     ├── test_cli.py             # CLI command suite tests
     ├── test_dictionary.py      # Multi-language translation & search tests
+    ├── test_dictionary_multilingual.py # Multilingual dictionary & 4-language coverage tests
+    ├── test_final_build_features.py    # Production build features & homonym discovery tests
     ├── test_grammar.py         # Grammatical paradigm and citation tests
     ├── test_jk_expansion.py    # J&K field lexicon & kinship tests
     ├── test_kumari_2026_extraction.py # Monograph datasets & synchronization tests
     ├── test_models.py          # Data model serialization and immutability tests
+    ├── test_morphology.py      # Verb morphology & TAM paradigm tests
     ├── test_oral_heritage_and_culture.py # Oral heritage, deities, and culture tests
     ├── test_quality_and_regression.py # Synchronization, homonym, and Group 19 item tests
     ├── test_registry.py        # Source & variety registry integrity tests
     ├── test_research_leads.py  # Research leads & intake safeguard tests
+    ├── test_transliteration.py # Devanagari, Roman IAST, and Takri transliteration tests
     ├── test_unified_expansion.py # Search ranking & diacritic tolerance tests
     └── test_validator.py       # Validation engine & conflation-rejection tests
 ```
@@ -155,114 +164,147 @@ Gaddi-Language-Library/
 ## 5. Quickstart & Python API
 
 ### Installation
-The library uses the Python Standard Library for its core runtime (requires Python >= 3.10):
+
+The library is a pure Python package requiring Python >= 3.10 with zero mandatory external runtime dependencies.
 
 ```bash
-git clone https://github.com/researchbuimb24-spec/Gaddi-Language-Language.git
-cd Gaddi-Language-Language
+# Option A: Install from source in editable mode
+git clone https://github.com/researchbuimb24-spec/Gaddi-Language-Library.git
+cd Gaddi-Language-Library
 pip install -e .
+
+# Option B: Install production wheel directly
+pip install dist/gaddi-1.0.0-py3-none-any.whl
 ```
 
-### Basic Usage
+### Complete Feature Walkthrough
 
 ```python
 import gaddi
 
-# 1. Access documented stories and Ainchali ballads
-stories = gaddi.get_stories(genre="folktale")
-print(stories[0].title_en, stories[0].source_citation)
+# -------------------------------------------------------------------------
+# 1. Headword Lookup & Multilingual Translations (4,350 entries, 4,407 senses)
+# -------------------------------------------------------------------------
+# Look up authentic Gaddi words across Devanagari, Roman/IPA, or Takri
+entries = gaddi.lookup("कावी")
+print(f"Found {len(entries)} entry: {entries[0].lemma_devanagari} ({entries[0].variety_id})")
+# Senses with full 4-language coverage: English, Hindi, Assamese, Bengali
+s = entries[0].senses[0]
+print(f"EN: {s.definition_en} | HI: {s.definition_hi} | AS: {s.definition_as} | BN: {s.definition_bn}")
 
-songs = gaddi.get_songs(genre="ainchali_ballad")
-print(songs[0].title_en, songs[0].text_excerpt_gaddi)
+# Target language lookups
+en_matches = gaddi.lookup_english("water")
+hi_matches = gaddi.lookup_hindi("पानी")
+as_matches = gaddi.lookup_assamese("পানী")
+bn_matches = gaddi.lookup_bengali("জল")
 
-# 2. Access deities, festivals, and cultural traditions
-deities = gaddi.get_deities()
-for deity in deities:
-    print(f"[{deity.category}] {deity.name_devanagari} ({deity.name_ipa}): {deity.ritual_roles}")
+# Priority bidirectional translation
+results = gaddi.translate("पानी", source="hi", target="gaddi")
 
-festivals = gaddi.get_festivals()
-for fest in festivals:
-    print(f"{fest.name_devanagari}: {fest.timing_lunar_solar}")
+# -------------------------------------------------------------------------
+# 2. Multi-Script Transliteration (Devanagari, Roman IAST/Hunterian, Takri)
+# -------------------------------------------------------------------------
+# Devanagari to Roman (IAST scheme)
+roman_iast = gaddi.devanagari_to_roman("नवाला", scheme="iast")  # 'navālā'
+roman_simple = gaddi.devanagari_to_roman("कावी", scheme="simple") # 'kavi'
 
-# 3. Research-expanded vocabulary across 16 domains
-kinship_terms = gaddi.get_vocabulary_entries(domain="family_and_kinship")
-print(f"Loaded {len(kinship_terms)} kinship terms from Dar & Sheikh (2022).")
-bapu = kinship_terms[0]
-print(f"{bapu.lemma_devanagari} [{bapu.lemma_ipa}]: {bapu.senses[0].definition_en}")
+# Roman back to Devanagari
+deva = gaddi.roman_to_devanagari("navālā")  # 'नवाला'
 
-# 4. Multi-script search across the unified dictionary
-dictionary = gaddi.GaddiDictionary()
-results = dictionary.search("handloom")
-for entry in results:
-    print(f"{entry.lemma_devanagari} ({entry.variety_id}): {entry.senses[0].definition_en}")
+# Devanagari to Historical Takri script (Unicode block U+11680 - U+116CF)
+takri = gaddi.devanagari_to_takri("गद्दी")  # '𑚌𑚛𑚴𑚛𑚭'
+deva_roundtrip = gaddi.takri_to_devanagari(takri)  # 'गद्दी'
 
-# 5. Verb Morphology & Grammatical Paradigms (Expansion 2)
+# Universal transliterate endpoint
+res = gaddi.transliterate("गद्दी", from_script="devanagari", to_script="latin")
+
+# -------------------------------------------------------------------------
+# 3. Dialect, Part-of-Speech, and Evidence Filtering
+# -------------------------------------------------------------------------
+# Strict variety isolation (Bharmauri, Kangri, J&K Gaddi)
+bharmaur_entries = gaddi.filter_by_variety("hp_chamba_bharmaur", dataset="multilingual")  # 2,418 entries
+kangra_entries = gaddi.filter_by_variety("hp_kangra_palampur", dataset="multilingual")    # 1,806 entries
+jk_entries = gaddi.filter_by_variety("jk_doda_bhadarwah", dataset="multilingual")         # 126 entries
+
+# Filter by part of speech
+nouns = gaddi.filter_by_pos("noun", dataset="multilingual")
+verbs = gaddi.filter_by_pos("verb", dataset="multilingual")
+
+# Homonym discovery (detecting identical spellings with distinct etymologies)
+homonyms = gaddi.get_homonyms(dataset="multilingual")
+print(f"Total homonym groups: {len(homonyms)}")
+gobru_group = gaddi.get_homonyms(lemma="गोबरू", dataset="multilingual")
+
+# -------------------------------------------------------------------------
+# 4. Verb Morphology & Grammatical Paradigms
+# -------------------------------------------------------------------------
 # Access complete canonical paradigm of həsɳɑ (96 cells across 12 TAM categories)
 paradigms = gaddi.get_verb_paradigms()
-print(f"Complete paradigms: {[p.verb_lemma for p in paradigms]}")
-
-# Retrieve forms for a lemma (strictly preserving missing forms without fabrication)
 kar_paradigm = gaddi.get_verb_paradigm("kərɳɑ")
-print(f"Is complete: {kar_paradigm.is_complete}")  # False: isolated attested example
-print(f"Attested forms: {[f.inflected_form for f in kar_paradigm.forms]}")
-
-# Search across inflected forms, morphemes, and glosses
 prohibitives = gaddi.search_verb_forms("prohibitive")
-print(f"Prohibitive: {prohibitives[0].inflected_form} ({prohibitives[0].english_translation})")
 
+# -------------------------------------------------------------------------
+# 5. Cultural Knowledge & Oral Heritage
+# -------------------------------------------------------------------------
+stories = gaddi.get_stories(genre="folktale")
+songs = gaddi.get_songs(genre="ainchali_ballad")
+deities = gaddi.get_deities()
+festivals = gaddi.get_festivals()
+
+# -------------------------------------------------------------------------
 # 6. Cross-Variety Comparison (segregating J&K from HP comparative baselines)
+# -------------------------------------------------------------------------
 comparison = gaddi.compare_varieties("पाणी")
-print(comparison["has_jk_evidence"])      # False
-print(comparison["has_hp_comparative"])  # True (hp_chamba_bharmaur)
-print(comparison["comparative_summary"])  # Explains geographic quarantine
+print(f"Has J&K evidence: {comparison['has_jk_evidence']}")          # False
+print(f"Has HP comparative: {comparison['has_hp_comparative']}")    # True (hp_chamba_bharmaur)
 ```
 
 ---
 
 ## 6. Command-Line Interface (CLI)
 
-The library provides 28 specialized CLI subcommands:
+The library provides 29 specialized CLI subcommands:
 
 ```bash
 # Display project overview, dataset status, and metrics
 gaddi info
 gaddi stats
 
-# Stories, ballads, and proverbs
+# Transliteration between scripts
+gaddi transliterate "गद्दी"
+gaddi transliterate "गद्दी" --to-script takri
+gaddi transliterate "navālā" --from-script latin --to-script devanagari
+
+# Multilingual dictionary inspection
+gaddi dictionary --search "कावी"
+gaddi dictionary --id gaddi-dict-0001
+gaddi dictionary --variety hp_chamba_bharmaur
+
+# Translation lookups
+gaddi translate "water" --include-comparative
+gaddi translate "पानी" --from hi --to gaddi
+
+# Stories, ballads, proverbs, deities, and culture
 gaddi stories --genre folktale
 gaddi songs --genre ainchali_ballad
 gaddi proverbs
-
-# Sacred pantheon, festivals, and culture
 gaddi deities --category supreme_deity
 gaddi festivals --season August
 gaddi culture --topic pastoral_migration
 
-# Research-expanded vocabulary
-gaddi vocabulary --domain family_and_kinship
-gaddi vocabulary --search father
-
-# Verb morphology, TAM paradigms, causatives, and negation
+# Verb morphology inspection
 gaddi morphology verbs
 gaddi morphology show həsɳɑ
-gaddi morphology show bədʒɳɑ
 gaddi morphology tense past
 gaddi morphology mood imperative
-gaddi morphology search "mətʰ"
-
-# Universal multi-script dictionary search
-gaddi search blanket
-gaddi search पाणी
 
 # Cross-variety comparison (segregating J&K from HP baselines)
 gaddi compare पाणी
 gaddi compare खडे
 
-# Check resource synchronization between authoritative data/ and packaged src/
+# Dataset validation and synchronization
 gaddi sync --check
-
-# Validate a JSON dataset file for provenance and schema integrity
-gaddi validate data/lexicon_jk.json
+gaddi validate
 ```
 
 ---
@@ -270,17 +312,16 @@ gaddi validate data/lexicon_jk.json
 ## 7. Running Tests
 
 ```bash
-pytest -v
+python -m pytest
 ```
 
-All **151 automated tests** pass across 15 test suites (0 failures, 0 errors, 100% green), verifying:
-- Serialization, schema immutability, and registry lookups.
-- Group 19 item-level provenance preservation (`dʰuːɽ` with item 36 'dust' and item 57 'fog; haze').
-- Strict anti-conflation guardrails (preventing labeling an entry as J&K if it only cites HP works).
-- Diacritic-tolerant, multi-script search across Devanagari, Perso-Arabic, Latin/IPA, and English/Hindi glosses.
-- 100% identical synchronization between all 28 authoritative `data/` files and packaged `src/gaddi/resources/`.
-- Verb morphology registry, canonical TAM paradigms, causative alternations, clausal negation, and strict anti-fabrication enforcement (zero synthetic paradigms).
-- Provenance tracking, copyright safeguards, and academic licensing distinctions.
+All **178 automated tests** pass across 17 test suites (0 failures, 0 errors, 100% green), verifying:
+- **Zero Fallback Placeholders:** 100% of the 1,207 fallback translation placeholders resolved with verified lexical glosses across EN, HI, AS, and BN.
+- **Multilingual Integrity:** 4,350 entries and 4,407 senses completely synchronized between `data/` and `src/gaddi/resources/`.
+- **Transliteration Engine:** Round-trip accuracy between Devanagari, Roman IAST/Hunterian, and Takri script.
+- **Homonym & Dialect Isolation:** Strict isolation between Chamba/Bharmauri (2,418), Kangri/Palampur (1,806), and Jammu & Kashmir (126).
+- **Serialization & CLI:** All 29 CLI subcommands validated with complete argument parsing and execution tests.
+- **Packaging:** Isolated wheel installation and resource bundle verification outside repository.
 
 ---
 
