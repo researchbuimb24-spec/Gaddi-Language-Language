@@ -246,6 +246,7 @@ class Sense:
     examples: List[ExampleSentence] = field(default_factory=list)
     source_item: Optional[str] = None
     translation_status: Optional[str] = None
+    translation_provenance: Optional[Dict[str, str]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> Sense:
@@ -264,6 +265,7 @@ class Sense:
             examples=examples,
             source_item=data.get("source_item"),
             translation_status=data.get("translation_status"),
+            translation_provenance=data.get("translation_provenance"),
         )
 
     def to_dict(self) -> Dict[str, Any]:
@@ -283,6 +285,8 @@ class Sense:
             res["source_item"] = self.source_item
         if self.translation_status is not None:
             res["translation_status"] = self.translation_status
+        if self.translation_provenance is not None:
+            res["translation_provenance"] = self.translation_provenance
         return res
 
 

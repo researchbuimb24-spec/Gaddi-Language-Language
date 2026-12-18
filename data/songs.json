@@ -33,13 +33,13 @@
     "community_locality": "Chamba and Kangra, Himachal Pradesh",
     "performer_or_collector": "PLSI Vol. 12 / Shashi (1977)",
     "source_id": "plsi_vol12_2014",
-    "source_citation": "PLSI Vol. 12 (2014), pp. 118-120; Shashi (1977), pp. 132-135",
+    "source_citation": "PLSI Vol. 12 (2014), pp. 118-120; Shashi (1977), pp. 132-135 [UNVERIFIED PLSI Vol. 12 citation: Gaddi omitted from PLSI Vol. 12 (J&K); PLSI HP Vol. 11 not locally staged]",
     "summary_en": "The most famous folk ballad of Gaddi oral tradition, celebrating the tragic romance between Kunjua, a brave Gaddi youth, and Chanchalo. Kunjua must leave for distant mountains or soldier service; Chanchalo pleads with him not to go and exchanges a ring with him at the mountain stream. The song reflects the constant pain of separation experienced by pastoral families when shepherds depart for high pastures.",
     "text_excerpt_gaddi": "कुंजुआ तू जांदा परदेसा, चंचलो रोई-रोई मुकदी ओ। अंगूठी निशानी मेरी लै जा, कुंजुआ, याद करी-करी दिन कट्टी ले।",
     "text_excerpt_en": "O Kunjua, you depart for distant lands while Chanchalo weeps away her sorrow. Take my ring as a keepsake, O Kunjua, and remember me as the days go by.",
     "recording_or_transcript_url": null,
     "copyright_status": "Public Folk Tradition",
-    "evidence_status": "verified_traditional",
+    "evidence_status": "needs_review",
     "metadata": {
       "theme": "pastoral_separation",
       "popularity": "pan-Gaddi"
@@ -119,13 +119,13 @@
     "community_locality": "Chamba and Kangra foothills",
     "performer_or_collector": "PLSI Team",
     "source_id": "plsi_vol12_2014",
-    "source_citation": "PLSI Vol. 12 (2014), p. 125",
+    "source_citation": "PLSI Vol. 12 (2014), p. 125 [UNVERIFIED PLSI Vol. 12 citation: Gaddi omitted from PLSI Vol. 12 (J&K); PLSI HP Vol. 11 not locally staged]",
     "summary_en": "Devotional ballad sung by Gaddi Mandali bards in the month of Bhadon visiting rural households. The verses invoke Guga Jaharveer to protect the family, their livestock, and grazing cattle from serpents and malignant illnesses.",
     "text_excerpt_gaddi": "जय गूगा जाहरपीर, सर्पां दे तू राजा। पुहालां दी भेड़-बकरी दी रक्षा कर, घर-आंगन सुख साजा।",
     "text_excerpt_en": "Victory to Guga Jaharpeer, ruler of the serpents. Protect the sheep and goats of the shepherds, and grant peace to our home and courtyard.",
     "recording_or_transcript_url": null,
     "copyright_status": "Traditional Devotional Folk",
-    "evidence_status": "verified_traditional",
+    "evidence_status": "needs_review",
     "metadata": {
       "month": "Bhadon",
       "deity": "Guga"

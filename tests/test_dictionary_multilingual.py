@@ -27,24 +27,34 @@ def dictionary() -> GaddiDictionary:
 
 
 def test_multilingual_dataset_loading(dictionary: GaddiDictionary):
-    """Verify that all 4,350 research-expanded multilingual entries are loaded."""
+    """Verify accepted (3,584) and raw (4,352 including 768 quarantined) multilingual loading."""
     entries = dictionary.get_multilingual_entries()
-    assert len(entries) == 4350
-    assert len(entries) >= 2000
-    assert len(dictionary._multilingual_id_index) == 4350
+    assert len(entries) == 3584
+    all_entries = dictionary.get_multilingual_entries(include_unverified=True)
+    assert len(all_entries) == 4352
+    assert len(dictionary._multilingual_id_index) == 4352
 
 
 def test_multilingual_translation_coverage(dictionary: GaddiDictionary):
     """Ensure 100% translation coverage across English, Hindi, Assamese, and Bengali."""
-    entries = dictionary.get_multilingual_entries()
+    entries = dictionary.get_multilingual_entries(include_unverified=True)
     total_senses = sum(len(e.senses) for e in entries)
     assert total_senses >= 2000
-    assert total_senses == 4407
+    assert total_senses == 4409
 
+    allowed_varieties = {
+        "hp_kangra_palampur",
+        "hp_chamba_bharmaur",
+        "jk_doda_bhadarwah",
+        "jk_bhaderwah_doda",
+        "jk_kathua_bani",
+        "jk_general",
+        "comparative_unlocated",
+    }
     for e in entries:
         assert e.id.startswith("gaddi-dict-")
         assert e.lemma_devanagari
-        assert e.variety_id in ("hp_kangra_palampur", "hp_chamba_bharmaur", "jk_doda_bhadarwah")
+        assert e.variety_id in allowed_varieties
         assert len(e.senses) >= 1
         assert len(e.attestations) >= 1
 
@@ -57,16 +67,30 @@ def test_multilingual_translation_coverage(dictionary: GaddiDictionary):
 
 
 def test_variety_distribution(dictionary: GaddiDictionary):
-    """Verify dialect/variety counts and separation."""
-    entries = dictionary.get_multilingual_entries()
+    """Verify dialect/variety counts and separation for accepted and raw datasets."""
+    accepted = dictionary.get_multilingual_entries()
+    kangra_acc = [e for e in accepted if e.variety_id == "hp_kangra_palampur"]
+    chamba_acc = [e for e in accepted if e.variety_id == "hp_chamba_bharmaur"]
+    jk_acc = [e for e in accepted if e.variety_id.startswith("jk_")]
+    unloc_acc = [e for e in accepted if e.variety_id == "comparative_unlocated"]
+
+    assert len(kangra_acc) == 1054
+    assert len(chamba_acc) == 2280
+    assert len(jk_acc) == 250
+    assert len(unloc_acc) == 0
+    assert len(kangra_acc) + len(chamba_acc) + len(jk_acc) == 3584
+
+    entries = dictionary.get_multilingual_entries(include_unverified=True)
     kangra = [e for e in entries if e.variety_id == "hp_kangra_palampur"]
     chamba = [e for e in entries if e.variety_id == "hp_chamba_bharmaur"]
-    jk = [e for e in entries if e.variety_id == "jk_doda_bhadarwah"]
+    jk = [e for e in entries if e.variety_id.startswith("jk_")]
+    unloc = [e for e in entries if e.variety_id == "comparative_unlocated"]
 
-    assert len(kangra) == 1806
-    assert len(chamba) == 2418
-    assert len(jk) == 126
-    assert len(kangra) + len(chamba) + len(jk) == 4350
+    assert len(kangra) == 1071
+    assert len(chamba) == 2291
+    assert len(jk) == 254
+    assert len(unloc) == 736
+    assert len(kangra) + len(chamba) + len(jk) + len(unloc) == 4352
 
 
 def test_semantic_domains_coverage(dictionary: GaddiDictionary):
@@ -145,12 +169,14 @@ def test_translate_from_bengali():
 def test_public_api_multilingual_functions(dictionary: GaddiDictionary):
     """Test top-level functional API exports."""
     # get_multilingual_entries
-    all_multi = gaddi.get_multilingual_entries()
-    assert len(all_multi) == 4350
+    all_accepted = gaddi.get_multilingual_entries()
+    assert len(all_accepted) == 3584
+    all_multi = gaddi.get_multilingual_entries(include_unverified=True)
+    assert len(all_multi) == 4352
 
     # Filtered by variety
     jk_only = gaddi.get_multilingual_entries(variety_id="jk_doda_bhadarwah")
-    assert len(jk_only) == 126
+    assert len(jk_only) == 133
 
     # Filtered by domain
     kinship = gaddi.get_multilingual_entries(domain="people_family_relationships")
@@ -184,41 +210,52 @@ def test_baseline_test_invariants():
     assert info["jk_cultural_and_ecological_terms"] == 25
     assert info["comparative_entries"] == 29
     assert len(info["translation_priorities"]) == 3
-    assert info["multilingual_total_entries"] == 4350
+    assert info["multilingual_total_entries"] == 3584
+    assert info["multilingual_quarantined_entries"] == 768
+    assert info["multilingual_raw_entries"] == 4352
+    assert info["unverified_entries"] == 778
     assert "as" in info["supported_languages"]
     assert "bn" in info["supported_languages"]
 
 
 def test_translation_status_and_evidence_categories(dictionary: GaddiDictionary):
-    """Verify that every sense carries valid translation evidence status."""
-    entries = dictionary.get_multilingual_entries()
-    valid_statuses = {"source_attested", "cross_source_supported", "translation_equivalent", "needs_review"}
+    """Verify that every sense carries valid translation evidence status and zero claim AS/BN source_attested."""
+    entries = dictionary.get_multilingual_entries(include_unverified=True)
+    valid_statuses = {"cross_source_supported", "translation_equivalent", "needs_review"}
 
     status_counts = {}
     for e in entries:
         for s in e.senses:
             st = getattr(s, "translation_status", None)
-            assert st in valid_statuses, f"Invalid translation_status '{st}' in {e.id}"
+            assert st in valid_statuses, f"Invalid or non-editorial translation_status '{st}' in {e.id}"
             status_counts[st] = status_counts.get(st, 0) + 1
 
-    # Verify exact reconciled sense counts by evidence tier
-    assert status_counts["source_attested"] == 1743
+    # Verify exact reconciled sense counts by evidence tier (all 1,581 non-Grierson editorial senses + 2 v1.1.0 entries)
+    assert status_counts.get("source_attested", 0) == 0
     assert status_counts["cross_source_supported"] == 179
-    assert status_counts["translation_equivalent"] == 2411
+    assert status_counts["translation_equivalent"] == 4156
     assert status_counts["needs_review"] == 74
-    assert sum(status_counts.values()) == 4407
+    assert sum(status_counts.values()) == 4409
 
 
 def test_dialect_isolation_and_anti_conflation(dictionary: GaddiDictionary):
     """Enforce strict geographic segregation between J&K and HP comparative baselines."""
-    entries = dictionary.get_multilingual_entries()
+    entries = dictionary.get_multilingual_entries(include_unverified=True)
 
     for e in entries:
-        if e.variety_id == "jk_doda_bhadarwah":
-            assert e.evidence_status in (EvidenceStatus.VERIFIED_JK_LEXICAL.value, "needs_review", "verified_jk")
-            # Must derive exclusively from Dar & Sheikh (2022)
-            assert any(a.source_id == "dar_sheikh_2022" for a in e.attestations)
-        elif e.variety_id in ("hp_kangra_palampur", "hp_chamba_bharmaur"):
+        if e.variety_id in ("jk_doda_bhadarwah", "jk_bhaderwah_doda", "jk_kathua_bani", "jk_general"):
+            assert e.evidence_status in (
+                EvidenceStatus.VERIFIED_JK_LEXICAL.value,
+                EvidenceStatus.JK_CULTURAL_TERM.value,
+                EvidenceStatus.JK_PLACE_OR_ECOLOGICAL_TERM.value,
+                "needs_review",
+                "verified_jk",
+            )
+            assert any(
+                a.source_id in ("dar_sheikh_2022", "kumar_2019", "chandar_2024", "chakraborty_2024")
+                for a in e.attestations
+            )
+        elif e.variety_id in ("hp_kangra_palampur", "hp_chamba_bharmaur", "comparative_unlocated"):
             assert e.evidence_status in (
                 EvidenceStatus.DOCUMENTED_OTHER_VARIETY.value,
                 EvidenceStatus.COMPARATIVE_ONLY.value,
@@ -327,7 +364,7 @@ def test_expansion6_audit_report_integrity():
 
     with open(json_report, "r", encoding="utf-8") as f:
         rows = json.load(f)
-    assert len(rows) == 4407
+    assert len(rows) == 4409
 
     sample = rows[0]
     required_fields = [
@@ -342,4 +379,4 @@ def test_expansion6_audit_report_integrity():
 
     with open(csv_report, "r", encoding="utf-8") as f:
         reader = list(csv.DictReader(f))
-    assert len(reader) == 4407
+    assert len(reader) == 4409

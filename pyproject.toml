@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gaddi"
-version = "1.0.0"
+version = "1.1.0"
 description = "A comprehensive computational linguistics, translation, and language-documentation library for the Gaddi language (software MIT; see DATA-LICENSE.md for data terms)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
+license-files = ["LICENSE", "DATA-LICENSE.md"]
 authors = [
     {name = "Gaddi Language Project Contributors"}
 ]
@@ -52,7 +53,7 @@ gaddi = "gaddi.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"gaddi" = ["resources/*.json", "resources/**/*.json"]
+"gaddi" = ["resources/*.json", "resources/**/*.json", "resources/*.db"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -2180,10 +2180,10 @@
     "lemma_takri": null,
     "original_transcription": "puhal",
     "normalized_headword": "puhal",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "comparative_unlocated",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -2205,7 +2205,7 @@
       }
     ],
     "comparative_notes": null,
-    "editorial_notes": "Research expansion entry: pastoral_life",
+    "editorial_notes": "Reassigned from hp_chamba_bharmaur to comparative_unlocated (needs_review): cites only Kumari et al. (2026) Section 1.1 introductory ethnography.",
     "homonym_index": null,
     "metadata": {
       "domain": "pastoral_life",
@@ -2221,10 +2221,10 @@
     "lemma_takri": null,
     "original_transcription": "ghomtu",
     "normalized_headword": "ghomtu",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "comparative_unlocated",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -2246,7 +2246,7 @@
       }
     ],
     "comparative_notes": null,
-    "editorial_notes": "Research expansion entry: pastoral_life",
+    "editorial_notes": "Reassigned from hp_chamba_bharmaur to comparative_unlocated (needs_review): cites only Kumari et al. (2026) Section 1.1 introductory ethnography.",
     "homonym_index": null,
     "metadata": {
       "domain": "pastoral_life",
@@ -2262,10 +2262,10 @@
     "lemma_takri": null,
     "original_transcription": "dhar",
     "normalized_headword": "dhar",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "comparative_unlocated",
     "part_of_speech": "noun",
     "gender": "feminine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -2287,7 +2287,7 @@
       }
     ],
     "comparative_notes": null,
-    "editorial_notes": "Research expansion entry: pastoral_life",
+    "editorial_notes": "Reassigned from hp_chamba_bharmaur to comparative_unlocated (needs_review): cites only Kumari et al. (2026) Section 1.1 introductory ethnography.",
     "homonym_index": null,
     "metadata": {
       "domain": "pastoral_life",
@@ -2421,7 +2421,7 @@
   {
     "id": "gaddi-voc-060",
     "lemma_devanagari": "मंजा",
-    "lemma_ipa": "mənd͡ʒɑ:",
+    "lemma_ipa": "mənd͡ʒɑː",
     "lemma_perso_arabic": null,
     "lemma_takri": null,
     "original_transcription": "məndʒɑ:",
@@ -2503,7 +2503,7 @@
   {
     "id": "gaddi-voc-062",
     "lemma_devanagari": "काणी",
-    "lemma_ipa": "kɑ:ɳi",
+    "lemma_ipa": "kɑːɳi",
     "lemma_perso_arabic": null,
     "lemma_takri": null,
     "original_transcription": "kɑ:ɳi",
@@ -2585,7 +2585,7 @@
   {
     "id": "gaddi-voc-064",
     "lemma_devanagari": "द्राठी",
-    "lemma_ipa": "drɑ:tʰi",
+    "lemma_ipa": "drɑːtʰi",
     "lemma_perso_arabic": null,
     "lemma_takri": null,
     "original_transcription": "drɑ:tʰi",
@@ -2667,7 +2667,7 @@
   {
     "id": "gaddi-voc-066",
     "lemma_devanagari": "बोंकरू",
-    "lemma_ipa": "bo:nkru",
+    "lemma_ipa": null,
     "lemma_perso_arabic": null,
     "lemma_takri": null,
     "original_transcription": "bo:nkru",
@@ -3205,10 +3205,10 @@
     "lemma_takri": null,
     "original_transcription": "chanderhar",
     "normalized_headword": "chanderhar",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "jk_doda_bhadarwah",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "jk_cultural_term",
     "senses": [
       {
         "sense_index": 1,
@@ -3287,10 +3287,10 @@
     "lemma_takri": null,
     "original_transcription": "madra",
     "normalized_headword": "madra",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "jk_general",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -3369,10 +3369,10 @@
     "lemma_takri": null,
     "original_transcription": "dham",
     "normalized_headword": "dham",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "jk_general",
     "part_of_speech": "noun",
     "gender": "feminine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -3454,7 +3454,7 @@
     "variety_id": "hp_chamba_bharmaur",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -3476,7 +3476,7 @@
       }
     ],
     "comparative_notes": null,
-    "editorial_notes": "Research expansion entry: music_and_dance",
+    "editorial_notes": "Flagged needs_review: cites plsi_vol12_2014 (p. 122), which omits Gaddi (PLSI HP volume is Vol. 11, not locally staged).",
     "homonym_index": null,
     "metadata": {
       "domain": "music_and_dance",
@@ -3495,7 +3495,7 @@
     "variety_id": "hp_chamba_bharmaur",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -3517,7 +3517,7 @@
       }
     ],
     "comparative_notes": null,
-    "editorial_notes": "Research expansion entry: music_and_dance",
+    "editorial_notes": "Flagged needs_review: cites plsi_vol12_2014 (p. 122), which omits Gaddi (PLSI HP volume is Vol. 11, not locally staged).",
     "homonym_index": null,
     "metadata": {
       "domain": "music_and_dance",
@@ -3984,10 +3984,10 @@
     "lemma_takri": null,
     "original_transcription": "kailash",
     "normalized_headword": "kailash",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "jk_general",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -4025,10 +4025,10 @@
     "lemma_takri": null,
     "original_transcription": "damru",
     "normalized_headword": "damru",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "jk_general",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,
@@ -4066,10 +4066,10 @@
     "lemma_takri": null,
     "original_transcription": "trishul",
     "normalized_headword": "trishul",
-    "variety_id": "hp_chamba_bharmaur",
+    "variety_id": "jk_general",
     "part_of_speech": "noun",
     "gender": "masculine",
-    "evidence_status": "comparative_only",
+    "evidence_status": "needs_review",
     "senses": [
       {
         "sense_index": 1,

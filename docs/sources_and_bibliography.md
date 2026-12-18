@@ -62,11 +62,11 @@ To avoid the linguistic error of merging distinct regional varieties without emp
 - **Role in Library:** Serves as the primary source for authentic J&K Gaddi kinship, calendar, seasonal, and daily life lexical entries with full traceability.
 
 #### 2d. Zoller, Claus Peter (2023)
-- **Title:** *A Grammar and Dictionary of Indus Kohistani (with comparative Western Pahari and Gaddi cognates)*
-- **Publisher:** Harrassowitz Verlag / Academic Research.
-- **Geographic Variety Documented:** **`hp_chamba_bharmaur`** / Comparative Western Pahari.
-- **Reliability:** **Very High (Historical Comparative Linguistics)**. Rigorous Indo-Aryan historical phonology and comparative etymological cognates tracing Gaddi lexemes back to OIA/MIA reconstructions.
-- **Role in Library:** Comparative etymological reference for phonological archaisms and historical cognates.
+- **Title:** *Indo-Aryan and the Linguistic History and Prehistory of North India* (*Neuindische Studien*, Vol. 20)
+- **Publisher:** Harrassowitz Verlag, Wiesbaden (ISBN: `978-3-447-12014-2` Print / `978-3-447-39381-2` E-Book)
+- **Geographic Variety Documented:** **`hp_chamba_bharmaur`** / Comparative Indo-Aryan & Western Pahari.
+- **Reliability:** **High (Historical Comparative Linguistics)**. Comparative Indo-Aryan monograph (distinct from Zoller's 2005 *A Grammar and Dictionary of Indus Kohistani*). Full text is not staged in `data/source_intake/`.
+- **Role in Library:** Comparative etymological reference recorded via secondary index citations (`jambu_cdial_gaddi`).
 
 ---
 
@@ -142,13 +142,13 @@ To avoid the linguistic error of merging distinct regional varieties without emp
 - **Geographic Variety Documented:** `hp_chamba_bharmaur`.
 - **Reliability:** **High (Government Linguistic Survey)**. Systematic comparative word lists recorded across Himachal Pradesh field sites.
 
-#### 11c. Radha, Kumar, S., & Puri, S. (2020)
+#### 11c. Thakur, A., Singh, S., & Puri, S. (2020) [`source_id: radha_2020`]
 - **Title:** "Exploration of Wild Edible Plants Used as Food by Gaddis—A Tribal Community of the Western Himalaya"
-- **Journal:** *Journal of Ethnobiology and Ethnomedicine*, 16:21.
-- **Identifier:** PMC: `PMC7054805` / DOI: `10.1186/s13002-020-00368-4`.
+- **Journal:** *The Scientific World Journal*, Vol. 2020, Article ID 6280153.
+- **Identifier:** PMC: `PMC7054805` / PMID: `32148467` / DOI: `10.1155/2020/6280153`.
 - **License:** Open Access under **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
-- **Geographic Variety Documented:** `hp_chamba_bharmaur` (Field sites in Chamba and Kangra districts, HP).
-- **Reliability:** **High (Peer-Reviewed Ethnobotanical Fieldwork)**. Direct field elicitation documenting 49 wild edible plant species along with vernacular Gaddi phytonyms, plant parts consumed, preparation methods, and traditional ecological knowledge.
+- **Geographic Variety Documented:** `hp_chamba_bharmaur` / `hp_kangra_palampur` (Field sites in Chamba and Kangra districts, HP). Note: legacy `source_id: radha_2020` is preserved for backward compatibility while correcting the misattributed author list (distinct from Radha, Sunil Puri, & Sanjeev Kumar's separate ethnobotanical publications).
+- **Reliability:** **Ethnobotanical Candidate Source (Requires Linguistic Verification)**. Peer-reviewed ethnobotanical study documenting 49 wild edible plant species with local vernacular names in Chamba and Kangra districts; primary PDF is not staged locally, so linguistic headwords remain research candidates unless cross-verified.
 
 #### 11d. Singh, K. K. & Kumar, Kaushal (2000)
 - **Title:** *Ethnobotanical Wisdom of Gaddi Tribe in Western Himalaya*
@@ -186,8 +186,8 @@ To avoid the linguistic error of merging distinct regional varieties without emp
 | grierson_1916 | Grierson (LSI) | 1916 | Chamba (HP) | Tier 2 (Historical) | Historical baseline vocabulary; Takri script texts. |
 | bailey_1908 | Bailey (RAS) | 1908 | Chamba / Kangra | Tier 2 (Historical) | Historical phonology and tonal notes. |
 | `census_2011` | Registrar General of India | 2011 | J&K (all) | Tier 3 (Government) | Demographic anchor; speaker distribution. |
-| `census_2023_lsi` | Language Division, RGI | 2023 | Himachal Pradesh | Tier 2 (Government/LSI) | LSI-HP comparative word lists and dialect vocabulary. |
-| radha_2020 | Radha et al. (PMC7054805) | 2020 | Chamba / Kangra | Tier 3 (Ethnobotany) | Ethnobotanical plant names, food plants, parts used. |
+| `census_2023_lsi` | Language Division, RGI | 2023 | Himachal Pradesh | Tier 2 (Government/LSI) | LSI-HP Bharmauri/Gaddi grammar & comparative lexicon (Ch. 2 pp. 58–119; Ch. 6 pp. 1089–1100); Ch. 2 Kangri pp. 235–282 & Ch. 6 pp. 1077–1088 flagged unresolved vs Palampur Gaddi. |
+| `radha_2020` | Thakur, Singh & Puri (`PMC7054805`) | 2020 | Chamba / Kangra | Tier 3 (Ethnobotany) | Ethnobotanical plant names (`needs_review` quarantine unless independently verified). |
 | singh_kumar_2000 | Singh & Kumar | 2000 | Chamba (HP) | Tier 3 (Catalogue) | Ethnobotanical wisdom catalogue record. |
 | `kumar_2019` | Banti Kumar | 2019 | Kathua / J&K | Tier 3 (Fieldwork) | J&K ethnographic & pastoral terminology. |
 | `chandar_2024` | Subhash Chandar | 2024 | Doda / Saraj (J&K) | Tier 3 (Fieldwork) | Chenab valley settlement & cultural terms. |
@@ -199,38 +199,28 @@ To avoid the linguistic error of merging distinct regional varieties without emp
 
 ---
 
-## 4. Expansion 6 Primary Source Intake & Physical Inspection Audit
+## 4. Local Source Intake & Verification Status
 
-In Expansion 6, an independent provenance and physical availability audit was conducted across all intake sources before extraction:
+An audit of `data/source_intake/` confirms which primary source files are actually deposited locally versus external or bibliographic references only:
 
-### Primary Source Verification & Local Holdings
+### Locally Deposited Source Files (`data/source_intake/`)
 
-1. **Census 2023 (LSI Himachal Pradesh):**
-   - **Local File:** `data/source_intake/LSI_HIMACHAL_PRADESH.pdf` (14.9 MB, 1,159 pages).
-   - **Structure:** Chapter 2 covers Indo-Aryan languages of HP. Section on Bharmauri/Gaddi spans pp. 58–119; section on Kangri spans pp. 235–282. Chapter 5 is Tibeto-Burman.
-   - **Attested Additions (Expansion 6):** 148 new entries extracted directly from the Bharmauri folk tale *The Crow-Hen and the Snake* (pp. 113–115), nominal/pronominal paradigms (pp. 70–85), and traditional mountain agricultural crops (pp. 88–91).
+1. **Census 2023 (LSI Himachal Pradesh) — `census_2023_lsi`:**
+   - **Local File:** `data/source_intake/LSI_HIMACHAL_PRADESH.pdf` (1,159 pages; ORGI).
+   - **Verified Sections:** Chapter 2 *Bharmauri/Gaddi* (pp. 58–119), Chapter 2 *Kangri* (pp. 235–282; general Kangri, not Palampur Gaddi), Chapter 6 *Comparative Lexicon* (Kangri pp. 1077–1088; Bharmauri/Gaddi pp. 1089–1100).
 
-2. **Grierson 1916 (Linguistic Survey of India, Vol. IX, Part IV):**
-   - **Local File:** `data/source_intake/grierson_lsi_vol9_pt4.txt` (1.8 MB).
-   - **Attested Additions (Expansion 6):** 135 new entries extracted from the Gadi grammatical sketch (pp. 791–807), standard comparative word list (pp. 853–865), and vernacular specimens.
+2. **Dar & Sheikh 2022 (Aligarh Journal of Linguistics, Vol. 11) — `dar_sheikh_2022`:**
+   - **Local File:** `data/source_intake/dar_sheikh_2022.pdf` (14 pages, pp. 245–258).
+   - **Scope:** Primary J&K Bhaderwah Gaddi vocabulary, seasons, months, numerals, and kinship tables.
 
-3. **Bailey 1908 (Languages of the Northern Himalayas):**
-   - **Local File:** `data/source_intake/bailey_1908_northern_himalayas.txt` (611 KB).
-   - **Attested Additions (Expansion 6):** 27 new entries extracted from the Dharmsala Gadi and Chamba Gadi wordlists and grammar notes (pp. 42–53).
+3. **Jambu Index Extracts — `jambu_cdial_gaddi`:**
+   - **Local Files:** `data/source_intake/jambu_gaddi_raw.json`, `data/source_intake/jambu_ga_data.json`.
+   - **Scope:** Secondary aggregator extracts indexing Kumari et al. (2026), Census 2023 LSI, Grierson (1928), Smith (2022), and Zoller (2023) / CDIAL.
 
-4. **Kumari et al. 2026 (A Grammar of Gaddi):**
-   - **Local File:** `data/source_intake/A_Grammar_of_Gaddi.pdf` (2.5 MB).
-   - **Attested Additions (Expansion 6):** 43 new entries extracted from ethnocultural descriptions, pastoral implements, and botanical terms.
+### Non-Deposited Sources (Not in `data/source_intake/`)
 
-5. **Dar & Sheikh 2022 (Aligarh Journal of Linguistics, Vol. 11):**
-   - **Local File:** `data/source_intake/dar_sheikh_2022.pdf` (326 KB).
-   - **Attested Additions (Expansion 6):** 5 missing lexical entries for J&K Gaddi (*migratory herding routes, wool processing, pastoral gear*), strictly assigned to `jk_doda_bhadarwah` with `verified_jk_lexical` evidence status.
-
-### Non-Deposited Institutional Holdings
-
-The following items are recognized as important scholarly references but are not physically deposited in the local repository:
-- `dar_2022_thesis`: *A Descriptive Study of Gaddi Dialect of Jammu and Kashmir* (Ph.D. dissertation, University of Kashmir). Institutional holding in Srinagar; physical inspection scheduled via university library channels.
-- `dar_ahmad_2024`: *Phonological and Morphosyntactic Features of J&K Gaddi* (Journal offprint). Private offprint.
-- `singh_kumar_2000`: *Ethnobotanical Wisdom of Gaddi Tribe in Western Himalaya* (Physical monograph, Bishen Singh Mahendra Pal Singh, Dehradun). Retained as bibliographic catalogue reference.
-
-*Strict Provenance Rule:* Zero entries were generated from non-deposited sources. All Expansion 6 vocabulary derives 100% from repository-accessible primary texts.
+The following primary, historical, and secondary sources are **not** locally deposited in `data/source_intake/` (any entries citing them carry `verified: false` pending primary-text staging):
+- `grierson_1916` & `grierson_1928`: No local `.txt` or `.pdf` files are present in `data/source_intake/`.
+- `bailey_1908`: No local `.txt` or `.pdf` file is present in `data/source_intake/`.
+- `kumari_2026`: No `A_Grammar_of_Gaddi.pdf` file is present in `data/source_intake/` (only derived JSON extracts under `data/`).
+- `radha_2020` (`PMC7054805`, Thakur, Singh & Puri 2020), `zoller_2023`, `plsi_vol12_2014` (J&K volume omitting Gaddi; HP volume is PLSI Vol. 11), `mehta_2016`/`2019`/`2021`, `shashi_1977`, `kumar_2019`, `chandar_2024`, `chakraborty_2024`, `dar_2022_thesis`, `dar_ahmad_2024`, `singh_kumar_2000`, `nirmohi_duggar`, `jkaacl_archive`, `ciil_ldcil`: Not locally deposited. See [`SOURCE_INVENTORY.md`](SOURCE_INVENTORY.md) and [`SOURCE_ACQUISITION_REPORT.md`](SOURCE_ACQUISITION_REPORT.md) for acquisition status.

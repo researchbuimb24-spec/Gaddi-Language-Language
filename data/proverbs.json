@@ -29,13 +29,13 @@
     "community_locality": "Chamba, Kangra, and Jammu",
     "performer_or_collector": "PLSI Team",
     "source_id": "plsi_vol12_2014",
-    "source_citation": "PLSI Vol. 12 (2014), p. 115",
+    "source_citation": "PLSI Vol. 12 (2014), p. 115 [UNVERIFIED PLSI Vol. 12 citation: Gaddi omitted from PLSI Vol. 12 (J&K); PLSI HP Vol. 11 not locally staged]",
     "summary_en": "Literal: 'When the forest empties in winter, the Gaddi settles down.' Describes the seasonal transhumance cycle: when cold weather and snow force people out of the high pastures, the Gaddi shepherd moves down to winter villages in the foothills.",
     "text_excerpt_gaddi": "उजड़ भद्दी, ते वस्सा गद्दी।",
     "text_excerpt_en": "When the wilderness empties, the Gaddi makes his camp.",
     "recording_or_transcript_url": null,
     "copyright_status": "Traditional Folk Saying",
-    "evidence_status": "verified_traditional",
+    "evidence_status": "needs_review",
     "metadata": {
       "domain": "transhumance",
       "season": "winter"

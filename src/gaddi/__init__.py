@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, Union
 
-from gaddi.dictionary import GaddiDictionary
+from gaddi.dictionary import GaddiDictionary, UNVERIFIED_EVIDENCE_STATUSES
 from gaddi.grammar import CaseMarker, GrammarRegistry, GrammarStatement, PronominalForm, ResearchStatus
 from gaddi.models import (
     Attestation,
@@ -51,14 +51,27 @@ from gaddi.registry import (
 from gaddi.sync import check_resource_sync, sync_resources
 from gaddi.validator import GaddiValidator
 from gaddi.transliteration import (
+    TAKRI_PROVENANCE_NOTE,
     devanagari_to_roman,
     devanagari_to_takri,
     roman_to_devanagari,
     takri_to_devanagari,
     transliterate,
+    transliterate_with_provenance,
 )
 
-__version__ = "1.0.0"
+from gaddi.database import (
+    DatabaseNotFoundError,
+    DatabaseOutOfSyncError,
+    GaddiDatabase,
+    SCHEMA_VERSION,
+    build_database,
+    check_database_sync,
+    get_database_stats,
+    search_database,
+)
+
+__version__ = "1.1.0"
 __author__ = "Gaddi Language Project Contributors"
 __license__ = "MIT (Software); See DATA-LICENSE.md for Data Terms"
 
@@ -123,7 +136,9 @@ def info() -> Dict[str, Any]:
         "categories": categories,
         "category_totals_note": f"Multi-label categorization: entries can belong to multiple domains (cumulative domain tags across {len(unified_entries)} unified entries).",
         "translation_coverage_note": "Coverage reflects availability of bilingual descriptive glosses from literature, not independent modern elicitation for all forms.",
-        "multilingual_total_entries": len(_default_dictionary._multilingual_entries),
+        "multilingual_total_entries": len(_default_dictionary.get_multilingual_entries(include_unverified=False)),
+        "multilingual_quarantined_entries": len([e for e in _default_dictionary._multilingual_entries if _default_dictionary._is_unverified(e)]),
+        "multilingual_raw_entries": len(_default_dictionary._multilingual_entries),
         "supported_languages": ["en", "hi", "ur", "pa", "doi", "as", "bn", "gaddi"],
         "verb_morphology_forms": default_morphology.total_forms,
         "verb_morphology_verbs": default_morphology.total_verbs,
@@ -137,10 +152,16 @@ def lookup(
     script: Optional[str] = None,
     variety_id: Optional[str] = None,
     pool: Optional[List[LexicalEntry]] = None,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
     """Look up a Gaddi headword across Devanagari, Perso-Arabic, Latin/IPA, or Takri."""
     return _default_dictionary.lookup(
-        headword, jk_only=jk_only, script=script, variety_id=variety_id, pool=pool
+        headword,
+        jk_only=jk_only,
+        script=script,
+        variety_id=variety_id,
+        pool=pool,
+        include_unverified=include_unverified,
     )
 
 
@@ -154,6 +175,7 @@ def translate(
     allow_comparative: Optional[bool] = None,
     include_cultural: Optional[bool] = None,
     exact: bool = False,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
     """Translate between English, Hindi, Urdu, Punjabi, Dogri, Assamese, Bengali, and Gaddi.
 
@@ -171,6 +193,7 @@ def translate(
         allow_comparative=allow_comparative,
         include_cultural=include_cultural,
         exact=exact,
+        include_unverified=include_unverified,
     )
 
 
@@ -197,19 +220,25 @@ def search(
     )
 
 
-def search_by_category(category: str, jk_only: bool = False) -> List[LexicalEntry]:
+def search_by_category(
+    category: str,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search vocabulary by standardized topic category or alias."""
-    return _default_dictionary.search_by_category(category, jk_only=jk_only)
+    return _default_dictionary.search_by_category(
+        category, jk_only=jk_only, include_unverified=include_unverified
+    )
 
 
-def get_synonyms(word: str) -> List[LexicalEntry]:
+def get_synonyms(word: str, include_unverified: bool = False) -> List[LexicalEntry]:
     """Return synonym headwords sharing primary semantic concepts or glosses."""
-    return _default_dictionary.get_synonyms(word)
+    return _default_dictionary.get_synonyms(word, include_unverified=include_unverified)
 
 
-def get_variants(word: str) -> List[str]:
+def get_variants(word: str, include_unverified: bool = False) -> List[str]:
     """Return all distinct spelling, script, and phonetic variants of a word."""
-    return _default_dictionary.get_variants(word)
+    return _default_dictionary.get_variants(word, include_unverified=include_unverified)
 
 
 def get_examples(word: str) -> List[Dict[str, Any]]:
@@ -236,6 +265,7 @@ def compare_varieties(
     headword: str,
     script: Optional[str] = None,
     dictionary: Optional[GaddiDictionary] = None,
+    include_unverified: bool = False,
 ) -> Dict[str, Any]:
     """Compare a headword across registered varieties, segregating J&K from HP evidence.
 
@@ -247,12 +277,13 @@ def compare_varieties(
         headword: The word to look up (Devanagari, Perso-Arabic, Latin/IPA, or English concept).
         script: Optional script constraint ('devanagari', 'perso_arabic', 'ipa').
         dictionary: Optional isolated dictionary instance (defaults to shared package dictionary).
+        include_unverified: Whether to include quarantined/unverified entries (default False).
 
     Returns:
         Structured dictionary with query, matches, segregated varieties, and comparative notes.
     """
     d = dictionary if dictionary is not None else _default_dictionary
-    return d.compare_varieties(headword, script=script)
+    return d.compare_varieties(headword, script=script, include_unverified=include_unverified)
 
 
 def list_sources(jk_only: bool = False) -> List[Source]:
@@ -344,9 +375,17 @@ def get_references() -> Dict[str, Any]:
     return GrammarRegistry.get_references_dataset()
 
 
-def export_data(filepath: Optional[str] = None, format: str = "json") -> str:
+def export_data(
+    filepath: Optional[str] = None,
+    format: str = "json",
+    include_unverified: bool = False,
+) -> str:
     """Export current dictionary data as a serialized JSON string or save to file."""
-    entries_dict = [e.to_dict() for e in _default_dictionary._entries]
+    entries = [
+        e for e in _default_dictionary._entries
+        if include_unverified or not _default_dictionary._is_unverified(e)
+    ]
+    entries_dict = [e.to_dict() for e in entries]
     json_str = json.dumps(entries_dict, indent=2, ensure_ascii=False)
     if filepath:
         with open(filepath, "w", encoding="utf-8") as f:
@@ -367,6 +406,8 @@ __all__ = [
     "get_examples_for_headword",
     "get_cultural_terms",
     "get_verified_jk_lexical",
+    "get_unverified_entries",
+    "UNVERIFIED_EVIDENCE_STATUSES",
     "get_comparative_word_list",
     "search_comparative_words",
     "get_numerals",
@@ -440,6 +481,8 @@ __all__ = [
     "filter_by_evidence_status",
     "get_homonyms",
     "transliterate",
+    "transliterate_with_provenance",
+    "TAKRI_PROVENANCE_NOTE",
     "devanagari_to_roman",
     "roman_to_devanagari",
     "devanagari_to_takri",
@@ -448,6 +491,16 @@ __all__ = [
     "get_songs",
     "get_proverbs",
     "get_oral_history",
+    "GaddiDatabase",
+    "DatabaseNotFoundError",
+    "DatabaseOutOfSyncError",
+    "SCHEMA_VERSION",
+    "build_database",
+    "check_database_sync",
+    "get_database_stats",
+    "search_database",
+    "lookup_database",
+    "open_database",
 ]
 
 
@@ -505,14 +558,25 @@ def search_culture(query: str) -> Dict[str, List[Any]]:
     return default_culture.search_culture(query=query)
 
 
-def get_vocabulary_entries(domain: Optional[str] = None) -> List[LexicalEntry]:
+def get_vocabulary_entries(
+    domain: Optional[str] = None,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Return research-expanded vocabulary entries across all 16 semantic domains."""
-    return _default_dictionary.get_vocabulary_entries(domain=domain)
+    return _default_dictionary.get_vocabulary_entries(
+        domain=domain, include_unverified=include_unverified
+    )
 
 
-def search_vocabulary(query: str, domain: Optional[str] = None) -> List[LexicalEntry]:
+def search_vocabulary(
+    query: str,
+    domain: Optional[str] = None,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search across the research-expanded vocabulary dataset."""
-    return _default_dictionary.search_vocabulary(query=query, domain=domain)
+    return _default_dictionary.search_vocabulary(
+        query=query, domain=domain, include_unverified=include_unverified
+    )
 
 
 # -----------------------------------------------------------------------------
@@ -550,14 +614,22 @@ def list_morphology_verbs() -> List[Dict[str, Any]]:
 def get_multilingual_entries(
     domain: Optional[str] = None,
     variety_id: Optional[str] = None,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
-    """Return research-expanded multilingual dictionary entries (Expansion 3)."""
-    return _default_dictionary.get_multilingual_entries(domain=domain, variety_id=variety_id)
+    """Return research-expanded multilingual dictionary entries (excluding quarantined records by default)."""
+    return _default_dictionary.get_multilingual_entries(
+        domain=domain, variety_id=variety_id, include_unverified=include_unverified
+    )
 
 
-def get_multilingual_by_id(entry_id: str) -> Optional[LexicalEntry]:
+def get_multilingual_by_id(
+    entry_id: str,
+    include_unverified: bool = False,
+) -> Optional[LexicalEntry]:
     """Look up an entry in the research-expanded multilingual dictionary by ID."""
-    return _default_dictionary.get_multilingual_by_id(entry_id)
+    return _default_dictionary.get_multilingual_by_id(
+        entry_id, include_unverified=include_unverified
+    )
 
 
 def search_multilingual(
@@ -565,83 +637,182 @@ def search_multilingual(
     domain: Optional[str] = None,
     variety_id: Optional[str] = None,
     lang: Optional[str] = None,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
     """Search across the research-expanded multilingual dictionary dataset."""
     return _default_dictionary.search_multilingual(
-        query=query, domain=domain, variety_id=variety_id, lang=lang
+        query=query,
+        domain=domain,
+        variety_id=variety_id,
+        lang=lang,
+        include_unverified=include_unverified,
     )
 
 
-def lookup_assamese(query: str, exact: bool = False) -> List[LexicalEntry]:
+def lookup_assamese(
+    query: str,
+    exact: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search Assamese definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_assamese(query, exact=exact)
+    return _default_dictionary.lookup_assamese(
+        query, exact=exact, include_unverified=include_unverified
+    )
 
 
-def lookup_bengali(query: str, exact: bool = False) -> List[LexicalEntry]:
+def lookup_bengali(
+    query: str,
+    exact: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search Bengali definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_bengali(query, exact=exact)
+    return _default_dictionary.lookup_bengali(
+        query, exact=exact, include_unverified=include_unverified
+    )
 
 
 # -----------------------------------------------------------------------------
 # Additional Multilingual Lookups & Filtering Helpers
 # -----------------------------------------------------------------------------
 
-def lookup_english(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+def lookup_english(
+    query: str,
+    exact: bool = False,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search English definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_english(query, exact=exact, jk_only=jk_only)
+    return _default_dictionary.lookup_english(
+        query, exact=exact, jk_only=jk_only, include_unverified=include_unverified
+    )
 
 
-def lookup_hindi(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+def lookup_hindi(
+    query: str,
+    exact: bool = False,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search Hindi definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_hindi(query, exact=exact, jk_only=jk_only)
+    return _default_dictionary.lookup_hindi(
+        query, exact=exact, jk_only=jk_only, include_unverified=include_unverified
+    )
 
 
-def lookup_urdu(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+def lookup_urdu(
+    query: str,
+    exact: bool = False,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search Urdu definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_urdu(query, exact=exact, jk_only=jk_only)
+    return _default_dictionary.lookup_urdu(
+        query, exact=exact, jk_only=jk_only, include_unverified=include_unverified
+    )
 
 
-def lookup_punjabi(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+def lookup_punjabi(
+    query: str,
+    exact: bool = False,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search Punjabi definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_punjabi(query, exact=exact, jk_only=jk_only)
+    return _default_dictionary.lookup_punjabi(
+        query, exact=exact, jk_only=jk_only, include_unverified=include_unverified
+    )
 
 
-def lookup_dogri(query: str, exact: bool = False, jk_only: bool = False) -> List[LexicalEntry]:
+def lookup_dogri(
+    query: str,
+    exact: bool = False,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+) -> List[LexicalEntry]:
     """Search Dogri definitions and glosses for matching Gaddi entries."""
-    return _default_dictionary.lookup_dogri(query, exact=exact, jk_only=jk_only)
+    return _default_dictionary.lookup_dogri(
+        query, exact=exact, jk_only=jk_only, include_unverified=include_unverified
+    )
 
 
 def filter_by_variety(
     variety_id: str,
     dataset: str = "default",
     pool: Optional[List[LexicalEntry]] = None,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
     """Filter lexical entries by variety identifier across specified dataset or pool."""
-    return _default_dictionary.filter_by_variety(variety_id, dataset=dataset, pool=pool)
+    return _default_dictionary.filter_by_variety(
+        variety_id, dataset=dataset, pool=pool, include_unverified=include_unverified
+    )
 
 
 def filter_by_pos(
     part_of_speech: str,
     dataset: str = "default",
     pool: Optional[List[LexicalEntry]] = None,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
     """Filter lexical entries by part of speech."""
-    return _default_dictionary.filter_by_pos(part_of_speech, dataset=dataset, pool=pool)
+    return _default_dictionary.filter_by_pos(
+        part_of_speech, dataset=dataset, pool=pool, include_unverified=include_unverified
+    )
 
 
 def filter_by_evidence_status(
     status: Union[str, EvidenceStatus],
     dataset: str = "default",
     pool: Optional[List[LexicalEntry]] = None,
+    include_unverified: bool = False,
 ) -> List[LexicalEntry]:
     """Filter lexical entries by evidence status tier."""
-    return _default_dictionary.filter_by_evidence_status(status, dataset=dataset, pool=pool)
+    return _default_dictionary.filter_by_evidence_status(
+        status, dataset=dataset, pool=pool, include_unverified=include_unverified
+    )
 
 
 def get_homonyms(
     lemma: Optional[str] = None,
     variety_id: Optional[str] = None,
     dataset: str = "multilingual",
+    include_unverified: bool = False,
 ) -> Dict[str, List[LexicalEntry]]:
     """Return groups of homonymous entries sharing identical Devanagari spelling."""
-    return _default_dictionary.get_homonyms(lemma=lemma, variety_id=variety_id, dataset=dataset)
+    return _default_dictionary.get_homonyms(
+        lemma=lemma,
+        variety_id=variety_id,
+        dataset=dataset,
+        include_unverified=include_unverified,
+    )
+
+
+def get_unverified_entries() -> List[LexicalEntry]:
+    """Return all quarantined/unverified entries across loaded datasets (for research audit)."""
+    return _default_dictionary.get_unverified_entries()
+
+
+def open_database(db_path: Optional[str] = None, check_sync: bool = True) -> GaddiDatabase:
+    """Open the canonical Gaddi SQLite + FTS5 database."""
+    return GaddiDatabase(db_path=db_path, check_sync=check_sync)
+
+
+def lookup_database(
+    lemma: str,
+    *,
+    dataset: Optional[str] = None,
+    variety_id: Optional[str] = None,
+    jk_only: bool = False,
+    include_unverified: bool = False,
+    limit: int = 100,
+    db_path: Optional[str] = None,
+) -> List[LexicalEntry]:
+    """Exact lemma lookup against the synced SQLite database."""
+    db = GaddiDatabase(db_path=db_path, check_sync=True)
+    return db.lookup_exact(
+        lemma,
+        dataset=dataset,
+        variety_id=variety_id,
+        jk_only=jk_only,
+        include_unverified=include_unverified,
+        limit=limit,
+    )

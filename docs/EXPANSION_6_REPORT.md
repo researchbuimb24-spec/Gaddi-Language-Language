@@ -35,8 +35,8 @@ Building upon the Expansion 5 baseline of 3,992 records, Expansion 6 achieved fo
 | Evidence: `documented_other_variety` | 263 | **616** | **+353** |
 | Evidence: `verified_jk_lexical` | 121 | **126** | **+5** |
 | Evidence: `needs_review` | 26 | **26** | 0 |
-| Senses: `source_attested` | 1,385 | **1,743** | **+358** |
-| Senses: `translation_equivalent` | 2,411 | **2,411** | 0 |
+| Senses: `source_attested` | 1,385 | **1,581** *(after Grierson audit correction; 162 Grierson senses reclassified to `translation_equivalent`)* | +196 |
+| Senses: `translation_equivalent` | 2,411 | **2,573** | **+162** |
 | Senses: `cross_source_supported` | 179 | **179** | 0 |
 | Senses: `needs_review` | 74 | **74** | 0 |
 | **Validator Blocking Errors** | **51** | **0** | **-51 (100% Resolved)** |
@@ -55,18 +55,14 @@ Before modifying canonical data files, an immutable timestamped backup was creat
   - `sources_and_bibliography.md`
 
 ### Holdings vs. Institutional Record Verification
-A comprehensive inspection of `data/source_intake/` confirmed:
-1. **Locally Deposited & Inspected Primary Texts:**
-   - `LSI_HIMACHAL_PRADESH.pdf` (14.9 MB, 1,159 pages, Language Division, RGI 2023). Table of Contents verifies Chapter 2 (Indo-Aryan) contains Bharmauri/Gaddi (pp. 58–119) and Kangri (pp. 235–282).
-   - `grierson_lsi_vol9_pt4.txt` (1.8 MB, Linguistic Survey of India Vol. IX, Part IV, 1916). Contains Dharmsala Gadi sketch (pp. 791–807) and comparative wordlists (pp. 853–865).
-   - `bailey_1908_northern_himalayas.txt` (611 KB, Languages of Northern Himalayas, Royal Asiatic Society). Contains Gadi phonology, tonal paradigms, and vocabularies (pp. 42–53).
-   - `A_Grammar_of_Gaddi.pdf` (2.5 MB, UCL Press, Kumari et al. 2026). Kangri/Palampur descriptive grammar.
-   - `dar_sheikh_2022.pdf` (326 KB, Aligarh Journal of Linguistics Vol. 11, pp. 245–256). J&K Gaddi descriptive linguistic evidence.
-2. **Transparently Catalogued Non-Deposited Institutional Holdings:**
-   - `dar_2022_thesis`: Ph.D. dissertation, University of Kashmir.
-   - `dar_ahmad_2024`: Journal offprint.
-   - `singh_kumar_2000`: Physical monograph, Dehradun.
-   *Policy:* Zero synthetic records were extracted from non-deposited institutional works.
+An audit of `data/source_intake/` confirmed:
+1. **Locally Deposited Primary Texts in `data/source_intake/`:**
+   - `LSI_HIMACHAL_PRADESH.pdf` (14.9 MB, Language Division, RGI 2023). Contains Bharmauri/Gaddi (pp. 58–119) and Kangri (pp. 235–282).
+   - `dar_sheikh_2022.pdf` (326 KB, Aligarh Journal of Linguistics Vol. 11, pp. 245–258). J&K Gaddi descriptive linguistic evidence.
+   - `jambu_gaddi_raw.json` & `jambu_ga_data.json`: Jambu/CDIAL aggregate data.
+2. **Extracted / Secondary Works Not Deposited as Full Texts in `data/source_intake/`:**
+   - `grierson_1916` (LSI Vol. IX, Pt. IV, 1916), `grierson_1928` (LSI Vol. I, Pt. II, 1928), `bailey_1908` (1908), `kumari_2026` (extracted into `data/gaddi_*.json`, PDF not staged locally), `radha_2020` (candidate list in `data/ethnobotanical_candidates_review.json`, PDF not staged locally), `dar_2022_thesis`, `dar_ahmad_2024`, and `singh_kumar_2000`.
+   *Policy:* Attestations for sources not locally staged in `data/source_intake/` are marked `verified: false` pending primary inspection; zero synthetic records were extracted from non-deposited institutional works.
 
 ---
 
@@ -82,9 +78,10 @@ Executed via `scratch/execute_phase2.py`, recording 554 machine-readable audit i
    - Reclassified to POS `phrase`, and linked via `editorial_notes` to their citation base verbs (`होणा`, `मारणा`, `गछणा`).
 3. **Kangri Chapter Citations (379 records):**
    - Ambiguous citations citing "Chapter 2" were refined to `"Chapter 2 (Kangri section), pp. 235–282"` in accordance with the 2023 Census Table of Contents.
-4. **Radha Ethnobotanical Plant Re-verification (19 records / 16 distinct lemmas):**
-   - Specific Gaddi wild edible plants (`खोड़`, `कसरौड़`, `गुच्छी`, `फाफरू`, `छछरी`, etc.) were graduated from `needs_review` to `documented_other_variety`.
-   - 29 generic/common plant names lacking distinct Gaddi dialectal markers were strictly retained in `needs_review`.
+4. **Radha Ethnobotanical Plant Reconciliation (45 `radha_2020` records from 49 candidates):**
+   - 19 records (16 distinct lemmas, e.g. `खोड़`, `कसरौड़`, `गुच्छी`, `फाफरू`, `भीन`) carry `documented_other_variety` (with sense `translation_status: needs_review`).
+   - 26 records (24 distinct lemmas, including `जंगली पालक`, `लाहौल तरोड़ू`, and duplicated *Ficus palmata* `फकुड़ा`) are quarantined in `needs_review` and excluded from public lookup/search/translation APIs by default.
+   - Of the 49 candidates in `data/ethnobotanical_candidates_review.json`, 3 (`बड़ी ततोद`, `कैंथ`, `घांदली`) were omitted and 1 (`आईन` / *Urtica dioica L.*) was collapsed into the two retained `आईन` records.
 5. **Homonym Disambiguation (55 collision groups):**
    - 55 groups of legitimate homonyms sharing identical Devanagari spelling, POS, and variety (e.g. `छल्ली` [wave] vs `छल्ली` [maize cob]) were assigned sequential `homonym_index` (1, 2), eliminating all 51 validator blocking errors.
 
@@ -95,14 +92,14 @@ Executed via `scratch/execute_phase2.py`, recording 554 machine-readable audit i
 Executed via `scratch/execute_phase3_translations.py`, recording 500 machine-readable audit items in [docs/phase3_translation_audit.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/phase3_translation_audit.json):
 
 - **Target Scope:** 500 highest-priority fallback translation placeholders (`<gloss> (अर्थ)`) across entries `gaddi-dict-2433` to `gaddi-dict-3100`.
-- **Lexical Coverage:** 449 unique English glosses mapped 100% to verified translations in Hindi, Assamese, and Bengali using authoritative standard bilingual lexicons:
+- **Lexical Coverage:** 449 unique English glosses mapped to editorial/lexicographical translations in Hindi, Assamese, and Bengali (these transfer equivalents are **not** independently attested in Grierson 1916):
   - *Hindi:* Chaturvedi & Tiwari Comprehensive Hindi Dictionary, Verma (1989) Western Pahari Lexicon.
   - *Assamese:* Hemkosh, Xobdo Online Lexicon.
   - *Bengali:* Sailendra Biswas Samsad Bengali-English Dictionary.
-- **Sample Verified Upgrades:**
-  - `जंगली पालक` (`gaddi-dict-2433`): `wild spinach` $\rightarrow$ HI: `जंगली पालक (सब्जी)`, AS: `বন পালেং`, BN: `বুনো পালং শাক`.
-  - `गुच्छी` (`gaddi-dict-2438`): `morel mushroom` $\rightarrow$ HI: `गुच्छी / मोरेल छत्रक`, AS: `কাঠফুলা / মৰেল কাঠফুলা`, BN: `মরেল ব্যাঙের ছাতা / বুনো মাশরুম`.
-  - `फाफरू` (`gaddi-dict-2442`): `buckwheat grain` $\rightarrow$ HI: `कुट्टू / फाफड़ा`, AS: `বাকহুইট / তিঁত ঢেঁকীয়া ধান`, BN: `বেকহুইট / তিতকুটে গম`.
+- **Sample Upgraded Records:**
+  - `जंगली पालक` (`gaddi-dict-2433`, quarantined `needs_review`): `Palak (Alliaria petiolata)` $\rightarrow$ HI: `जंगली पालक (साग)`, AS: `বন পালেং`, BN: `বুনো পালং শাক`.
+  - `गुच्छी` (`gaddi-dict-2461`, `documented_other_variety`): `Morel mushroom` $\rightarrow$ HI: `गुच्छी (पहाड़ी मशरूम)`, AS: `মৰেল কাঠফুলা`, BN: `মরেল মাশরুম`.
+  - `फाफरू` (`gaddi-dict-2440`, `documented_other_variety`): `Buckwheat` $\rightarrow$ HI: `फाफरा / कुट्टू (अनाज)`, AS: `বাকহুইট / ফাফৰু`, BN: `বাকহুইট / কুট্টু`.
 
 ---
 

@@ -6,7 +6,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Set, Tuple, Union
 
 try:
     import importlib.resources as pkg_resources
@@ -15,6 +15,15 @@ except ImportError:
 
 from gaddi.models import EvidenceStatus, LexicalEntry
 from gaddi.registry import SourceRegistry, VarietyRegistry, default_sources, default_varieties
+
+
+UNVERIFIED_EVIDENCE_STATUSES: FrozenSet[str] = frozenset({
+    EvidenceStatus.NEEDS_REVIEW.value,
+    EvidenceStatus.DISPUTED.value,
+    EvidenceStatus.UNVERIFIED_LEAD.value,
+    EvidenceStatus.COMMUNITY_SUBMITTED_UNVERIFIED.value,
+    EvidenceStatus.NEEDS_MANUAL_REVIEW.value,
+})
 
 
 def normalize_text(text: str) -> str:
@@ -299,14 +308,17 @@ class GaddiDictionary:
             count += 1
         return count
 
-    def get_by_id(self, entry_id: str) -> Optional[LexicalEntry]:
+    def get_by_id(self, entry_id: str, include_unverified: bool = False) -> Optional[LexicalEntry]:
         """Look up an entry by its unique identifier."""
-        return (
+        entry = (
             self._id_index.get(entry_id)
             or self._multilingual_id_index.get(entry_id)
             or self._vocabulary_id_index.get(entry_id)
             or self._unified_id_index.get(entry_id)
         )
+        if entry is not None and not include_unverified and self._is_unverified(entry):
+            return None
+        return entry
 
     # -------------------------------------------------------------------------
     # Core Translation Engine: translate()
@@ -322,6 +334,7 @@ class GaddiDictionary:
         allow_comparative: Optional[bool] = None,
         include_cultural: Optional[bool] = None,
         exact: bool = False,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Translate between English, Hindi, Urdu, Punjabi, Dogri, and Gaddi.
 
@@ -359,23 +372,23 @@ class GaddiDictionary:
         # Handle reverse direction: Gaddi -> Other language
         if src_lang in ("gaddi", "gad") and tgt_lang not in ("gaddi", "gad"):
             # Lookup Gaddi query in unified entries
-            return self.lookup(query, jk_only=effective_jk_only)
+            return self.lookup(query, jk_only=effective_jk_only, include_unverified=include_unverified)
 
         # Lookup in source language
         if src_lang in ("en", "eng", "english"):
-            raw_results = self.lookup_english(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_english(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         elif src_lang in ("hi", "hin", "hindi"):
-            raw_results = self.lookup_hindi(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_hindi(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         elif src_lang in ("ur", "urd", "urdu"):
-            raw_results = self.lookup_urdu(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_urdu(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         elif src_lang in ("pa", "pan", "punjabi"):
-            raw_results = self.lookup_punjabi(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_punjabi(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         elif src_lang in ("doi", "dog", "dogri"):
-            raw_results = self.lookup_dogri(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_dogri(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         elif src_lang in ("as", "asm", "assamese"):
-            raw_results = self.lookup_assamese(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_assamese(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         elif src_lang in ("bn", "ben", "bengali", "bangla"):
-            raw_results = self.lookup_bengali(query, jk_only=False, exact=exact, pool=active_pool)
+            raw_results = self.lookup_bengali(query, jk_only=False, exact=exact, pool=active_pool, include_unverified=include_unverified)
         else:
             raise ValueError(
                 f"Unsupported source language: '{src_lang}'. "
@@ -387,6 +400,8 @@ class GaddiDictionary:
 
         for entry in raw_results:
             if entry.id in seen_ids:
+                continue
+            if not include_unverified and self._is_unverified(entry):
                 continue
 
             is_jk = self._is_jk_variety(entry.variety_id)
@@ -450,6 +465,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search English definitions and semantic glosses for matching Gaddi entries."""
         clean_q = normalize_text(query).lower()
@@ -465,6 +481,8 @@ class GaddiDictionary:
         q_pattern = r'\b' + re.escape(base_q) + r'(?:s|es)?\b'
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -496,6 +514,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search Hindi definitions and glosses for matching Gaddi entries."""
         clean_q = normalize_text(query)
@@ -507,6 +526,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -540,6 +561,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search Assamese definitions and glosses for matching Gaddi entries."""
         clean_q = normalize_text(query).strip()
@@ -551,6 +573,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -585,6 +609,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search Bengali definitions and glosses for matching Gaddi entries."""
         clean_q = normalize_text(query).strip()
@@ -596,6 +621,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -630,6 +657,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search Urdu definitions and glosses for matching Gaddi entries."""
         clean_q = normalize_text(query)
@@ -641,6 +669,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -674,6 +704,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search Punjabi translations for matching Gaddi entries."""
         clean_q = normalize_text(query).lower()
@@ -685,6 +716,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -712,6 +745,7 @@ class GaddiDictionary:
         jk_only: bool = False,
         exact: bool = False,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search Dogri translations for matching Gaddi entries."""
         clean_q = normalize_text(query).lower()
@@ -723,6 +757,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
 
@@ -754,15 +790,43 @@ class GaddiDictionary:
         script: Optional[str] = None,
         variety_id: Optional[str] = None,
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Look up Gaddi headwords across Devanagari, Perso-Arabic, Latin/IPA, and Takri."""
         if pool is not None:
-            return self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=pool, variety_id=variety_id)
-        res = self.lookup_gaddi(query, jk_only=jk_only, script=script, variety_id=variety_id)
+            return self.lookup_gaddi(
+                query,
+                jk_only=jk_only,
+                script=script,
+                pool=pool,
+                variety_id=variety_id,
+                include_unverified=include_unverified,
+            )
+        res = self.lookup_gaddi(
+            query,
+            jk_only=jk_only,
+            script=script,
+            variety_id=variety_id,
+            include_unverified=include_unverified,
+        )
         if not res and self._unified_entries:
-            res = self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=self._unified_entries, variety_id=variety_id)
+            res = self.lookup_gaddi(
+                query,
+                jk_only=jk_only,
+                script=script,
+                pool=self._unified_entries,
+                variety_id=variety_id,
+                include_unverified=include_unverified,
+            )
         if not res and self._multilingual_entries:
-            res = self.lookup_gaddi(query, jk_only=jk_only, script=script, pool=self._multilingual_entries, variety_id=variety_id)
+            res = self.lookup_gaddi(
+                query,
+                jk_only=jk_only,
+                script=script,
+                pool=self._multilingual_entries,
+                variety_id=variety_id,
+                include_unverified=include_unverified,
+            )
         return res
 
     def lookup_gaddi(
@@ -772,6 +836,7 @@ class GaddiDictionary:
         script: Optional[str] = None,
         pool: Optional[List[LexicalEntry]] = None,
         variety_id: Optional[str] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Internal multi-script Gaddi headword matching with diacritic and phonetic tolerance."""
         clean_q = normalize_text(query)
@@ -785,6 +850,8 @@ class GaddiDictionary:
         seen: Set[str] = set()
 
         for entry in search_pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
             if variety_id and entry.variety_id != variety_id:
@@ -918,10 +985,7 @@ class GaddiDictionary:
             ):
                 continue
 
-            if not include_unverified and entry.evidence_status in (
-                EvidenceStatus.COMMUNITY_SUBMITTED_UNVERIFIED.value,
-                EvidenceStatus.UNVERIFIED_LEAD.value,
-            ):
+            if not include_unverified and self._is_unverified(entry):
                 continue
 
             score = 0
@@ -1039,7 +1103,12 @@ class GaddiDictionary:
             "general",
         ]
 
-    def search_by_category(self, category: str, jk_only: bool = False) -> List[LexicalEntry]:
+    def search_by_category(
+        self,
+        category: str,
+        jk_only: bool = False,
+        include_unverified: bool = False,
+    ) -> List[LexicalEntry]:
         """Search vocabulary by standardized topic category or alias."""
         cat_key = category.lower().strip()
         norm_cat = CATEGORY_ALIASES.get(cat_key, cat_key)
@@ -1047,6 +1116,8 @@ class GaddiDictionary:
         pool = self._unified_entries if self._unified_entries else self._entries
         results: List[LexicalEntry] = []
         for entry in pool:
+            if not include_unverified and self._is_unverified(entry):
+                continue
             if jk_only and not self._is_jk_variety(entry.variety_id):
                 continue
             entry_cats = [c.lower() for c in entry.metadata.get("categories", [])]
@@ -1055,13 +1126,16 @@ class GaddiDictionary:
 
         return self._sort_results(results)
 
-    def get_synonyms(self, word: str) -> List[LexicalEntry]:
+    def get_synonyms(self, word: str, include_unverified: bool = False) -> List[LexicalEntry]:
         """Return synonym headwords sharing primary semantic concepts or glosses."""
         clean_w = normalize_text(word).lower()
         if not clean_w:
             return []
 
-        pool = self._unified_entries if self._unified_entries else self._entries
+        pool = [
+            e for e in (self._unified_entries if self._unified_entries else self._entries)
+            if include_unverified or not self._is_unverified(e)
+        ]
         targets: List[LexicalEntry] = []
         for entry in pool:
             lemma_d = normalize_text(entry.lemma_devanagari or "").lower()
@@ -1118,13 +1192,16 @@ class GaddiDictionary:
 
         return self._sort_results(results)
 
-    def get_variants(self, word: str) -> List[str]:
+    def get_variants(self, word: str, include_unverified: bool = False) -> List[str]:
         """Return all distinct spelling, script, and phonetic variants of a word."""
         clean_w = normalize_text(word).lower()
         if not clean_w:
             return []
 
-        pool = self._unified_entries if self._unified_entries else self._entries
+        pool = [
+            e for e in (self._unified_entries if self._unified_entries else self._entries)
+            if include_unverified or not self._is_unverified(e)
+        ]
         variants: List[str] = []
         seen: Set[str] = set()
 
@@ -1264,6 +1341,7 @@ class GaddiDictionary:
         variety_id: str,
         dataset: str = "default",
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Filter lexical entries by variety identifier across specified dataset or pool."""
         if pool is not None:
@@ -1281,13 +1359,17 @@ class GaddiDictionary:
                     target_pool.append(item)
         else:
             target_pool = self._entries
-        return [e for e in target_pool if e.variety_id == variety_id]
+        return [
+            e for e in target_pool
+            if e.variety_id == variety_id and (include_unverified or not self._is_unverified(e))
+        ]
 
     def filter_by_pos(
         self,
         part_of_speech: str,
         dataset: str = "default",
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Filter lexical entries by part of speech."""
         pos_clean = part_of_speech.lower().strip()
@@ -1306,13 +1388,18 @@ class GaddiDictionary:
                     target_pool.append(item)
         else:
             target_pool = self._entries
-        return [e for e in target_pool if (e.part_of_speech or "").lower() == pos_clean]
+        return [
+            e for e in target_pool
+            if (e.part_of_speech or "").lower() == pos_clean
+            and (include_unverified or not self._is_unverified(e))
+        ]
 
     def filter_by_evidence_status(
         self,
         status: Union[str, EvidenceStatus],
         dataset: str = "default",
         pool: Optional[List[LexicalEntry]] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Filter lexical entries by evidence status tier."""
         stat_val = status.value if isinstance(status, EvidenceStatus) else str(status)
@@ -1331,13 +1418,17 @@ class GaddiDictionary:
                     target_pool.append(item)
         else:
             target_pool = self._entries
-        return [e for e in target_pool if e.evidence_status == stat_val]
+        return [
+            e for e in target_pool
+            if e.evidence_status == stat_val and (include_unverified or not self._is_unverified(e))
+        ]
 
     def get_homonyms(
         self,
         lemma: Optional[str] = None,
         variety_id: Optional[str] = None,
         dataset: str = "multilingual",
+        include_unverified: bool = False,
     ) -> Dict[str, List[LexicalEntry]]:
         """Return groups of homonymous entries sharing identical Devanagari spelling."""
         target_pool = (
@@ -1347,6 +1438,8 @@ class GaddiDictionary:
         )
         groups: Dict[str, List[LexicalEntry]] = {}
         for e in target_pool:
+            if not include_unverified and self._is_unverified(e):
+                continue
             if variety_id and e.variety_id != variety_id:
                 continue
             lem = normalize_text(e.lemma_devanagari or "").strip()
@@ -1376,31 +1469,43 @@ class GaddiDictionary:
             )
         ]
 
-    def get_jk_entries(self) -> List[LexicalEntry]:
+    def get_jk_entries(self, include_unverified: bool = False) -> List[LexicalEntry]:
         """Return all entries belonging to Jammu & Kashmir varieties (lexical, cultural, ecological)."""
-        return [e for e in self._entries if self._is_jk_variety(e.variety_id)]
+        return [
+            e for e in self._entries
+            if self._is_jk_variety(e.variety_id)
+            and (include_unverified or not self._is_unverified(e))
+        ]
 
-    def get_comparative_entries(self) -> List[LexicalEntry]:
+    def get_comparative_entries(self, include_unverified: bool = False) -> List[LexicalEntry]:
         """Return all entries designated as comparative baselines."""
         return [
             e for e in self._entries
-            if e.evidence_status in (
-                EvidenceStatus.COMPARATIVE_ONLY.value,
-                EvidenceStatus.DOCUMENTED_OTHER_VARIETY.value,
+            if (
+                e.evidence_status in (
+                    EvidenceStatus.COMPARATIVE_ONLY.value,
+                    EvidenceStatus.DOCUMENTED_OTHER_VARIETY.value,
+                )
+                or not self._is_jk_variety(e.variety_id)
             )
-            or not self._is_jk_variety(e.variety_id)
+            and (include_unverified or not self._is_unverified(e))
         ]
 
     def get_unverified_entries(self) -> List[LexicalEntry]:
-        """Return entries requiring community or academic verification."""
-        return [
-            e for e in self._entries
-            if e.evidence_status in (
-                EvidenceStatus.COMMUNITY_SUBMITTED_UNVERIFIED.value,
-                EvidenceStatus.UNVERIFIED_LEAD.value,
-                EvidenceStatus.DISPUTED.value,
-            )
-        ]
+        """Return all quarantined entries across loaded datasets, including needs_review."""
+        seen_ids: Set[str] = set()
+        results: List[LexicalEntry] = []
+        for pool in (
+            self._entries,
+            self._unified_entries,
+            self._vocabulary_entries,
+            self._multilingual_entries,
+        ):
+            for entry in pool:
+                if entry.id not in seen_ids and self._is_unverified(entry):
+                    seen_ids.add(entry.id)
+                    results.append(entry)
+        return results
 
     def count_by_variety(self) -> Dict[str, int]:
         counts: Dict[str, int] = {}
@@ -1515,6 +1620,7 @@ class GaddiDictionary:
         self,
         headword: str,
         script: Optional[str] = None,
+        include_unverified: bool = False,
     ) -> Dict[str, Any]:
         """Compare a headword across registered varieties, segregating J&K from HP evidence.
 
@@ -1544,12 +1650,12 @@ class GaddiDictionary:
             }
 
         # First, search headword directly
-        matches = self.lookup(clean_q, jk_only=False, script=script)
+        matches = self.lookup(clean_q, jk_only=False, script=script, include_unverified=include_unverified)
 
         # If not found directly as headword, also search bilingual definitions (English / Hindi)
         if not matches:
-            en_matches = self.lookup_english(clean_q)
-            hi_matches = self.lookup_hindi(clean_q)
+            en_matches = self.lookup_english(clean_q, include_unverified=include_unverified)
+            hi_matches = self.lookup_hindi(clean_q, include_unverified=include_unverified)
             seen_ids = set()
             combined = []
             for m in en_matches + hi_matches:
@@ -1662,6 +1768,10 @@ class GaddiDictionary:
     # -------------------------------------------------------------------------
     # Internal Helpers
     # -------------------------------------------------------------------------
+    def _is_unverified(self, entry: LexicalEntry) -> bool:
+        """Return True if an entry carries a quarantined or unverified evidence status."""
+        return entry.evidence_status in UNVERIFIED_EVIDENCE_STATUSES
+
     def _is_jk_variety(self, variety_id: str) -> bool:
         v = self.varieties.get(variety_id)
         if v:
@@ -1683,25 +1793,42 @@ class GaddiDictionary:
     # -------------------------------------------------------------------------
     # Research-Expanded Vocabulary Methods
     # -------------------------------------------------------------------------
-    def get_vocabulary_entries(self, domain: Optional[str] = None) -> List[LexicalEntry]:
+    def get_vocabulary_entries(
+        self,
+        domain: Optional[str] = None,
+        include_unverified: bool = False,
+    ) -> List[LexicalEntry]:
         """Return all research-expanded vocabulary entries, optionally filtered by domain."""
+        entries = self._vocabulary_entries
+        if not include_unverified:
+            entries = [e for e in entries if not self._is_unverified(e)]
         if domain:
-            return [e for e in self._vocabulary_entries if e.metadata.get("domain", "").lower() == domain.lower()]
-        return list(self._vocabulary_entries)
+            return [e for e in entries if e.metadata.get("domain", "").lower() == domain.lower()]
+        return list(entries)
 
-    def get_vocabulary_by_id(self, entry_id: str) -> Optional[LexicalEntry]:
+    def get_vocabulary_by_id(
+        self,
+        entry_id: str,
+        include_unverified: bool = False,
+    ) -> Optional[LexicalEntry]:
         """Lookup an entry in the research-expanded vocabulary by ID."""
-        return self._vocabulary_id_index.get(entry_id)
+        entry = self._vocabulary_id_index.get(entry_id)
+        if entry is not None and not include_unverified and self._is_unverified(entry):
+            return None
+        return entry
 
     def search_vocabulary(
         self,
         query: str,
         domain: Optional[str] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search across the research-expanded vocabulary dataset."""
         q = query.lower().strip()
         results: List[LexicalEntry] = []
         for e in self._vocabulary_entries:
+            if not include_unverified and self._is_unverified(e):
+                continue
             if domain:
                 entry_domain = e.metadata.get("domain", "")
                 if entry_domain.lower() != domain.lower():
@@ -1728,18 +1855,28 @@ class GaddiDictionary:
         self,
         domain: Optional[str] = None,
         variety_id: Optional[str] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Return research-expanded multilingual dictionary entries, optionally filtered by domain and variety."""
         entries = self._multilingual_entries
+        if not include_unverified:
+            entries = [e for e in entries if not self._is_unverified(e)]
         if domain:
             entries = [e for e in entries if e.metadata.get("domain", "").lower() == domain.lower()]
         if variety_id:
             entries = [e for e in entries if e.variety_id == variety_id]
         return list(entries)
 
-    def get_multilingual_by_id(self, entry_id: str) -> Optional[LexicalEntry]:
+    def get_multilingual_by_id(
+        self,
+        entry_id: str,
+        include_unverified: bool = False,
+    ) -> Optional[LexicalEntry]:
         """Look up an entry in the research-expanded multilingual dictionary by ID."""
-        return self._multilingual_id_index.get(entry_id)
+        entry = self._multilingual_id_index.get(entry_id)
+        if entry is not None and not include_unverified and self._is_unverified(entry):
+            return None
+        return entry
 
     def search_multilingual(
         self,
@@ -1747,11 +1884,14 @@ class GaddiDictionary:
         domain: Optional[str] = None,
         variety_id: Optional[str] = None,
         lang: Optional[str] = None,
+        include_unverified: bool = False,
     ) -> List[LexicalEntry]:
         """Search across the research-expanded multilingual dictionary dataset."""
         q = query.lower().strip()
         results: List[LexicalEntry] = []
         for e in self._multilingual_entries:
+            if not include_unverified and self._is_unverified(e):
+                continue
             if domain and e.metadata.get("domain", "").lower() != domain.lower():
                 continue
             if variety_id and e.variety_id != variety_id:
@@ -1773,3 +1913,62 @@ class GaddiDictionary:
             if q in haystack:
                 results.append(e)
         return results
+
+    # -------------------------------------------------------------------------
+    # SQLite / FTS5 Integration (Optional Indexed Query Layer)
+    # -------------------------------------------------------------------------
+    def open_database(
+        self,
+        db_path: Optional[Union[str, Path]] = None,
+        check_sync: bool = True,
+    ):
+        """Open a synced GaddiDatabase instance without altering JSON behavior."""
+        from gaddi.database import GaddiDatabase
+
+        data_dir = self.data_dir if hasattr(self, "data_dir") else None
+        return GaddiDatabase(db_path=db_path, data_dir=data_dir, check_sync=check_sync)
+
+    def build_database(
+        self,
+        db_path: Optional[Union[str, Path]] = None,
+        sync_packaged_copy: bool = True,
+    ) -> Dict[str, Any]:
+        """Build or rebuild the SQLite + FTS5 database from canonical JSON files."""
+        from gaddi.database import build_database
+
+        data_dir = self.data_dir if hasattr(self, "data_dir") else None
+        return build_database(
+            db_path=db_path,
+            data_dir=data_dir,
+            sync_packaged_copy=sync_packaged_copy,
+        )
+
+    def search_sqlite(
+        self,
+        query: str,
+        *,
+        dataset: Optional[str] = None,
+        variety_id: Optional[str] = None,
+        jk_only: bool = False,
+        domain: Optional[str] = None,
+        pos: Optional[str] = None,
+        lang: Optional[str] = None,
+        prefix: bool = False,
+        include_unverified: bool = False,
+        limit: int = 50,
+        db_path: Optional[Union[str, Path]] = None,
+    ) -> List[LexicalEntry]:
+        """Execute ranked FTS5 search against a synced SQLite database."""
+        db = self.open_database(db_path=db_path, check_sync=True)
+        return db.search(
+            query,
+            dataset=dataset,
+            variety_id=variety_id,
+            jk_only=jk_only,
+            domain=domain,
+            pos=pos,
+            lang=lang,
+            prefix=prefix,
+            include_unverified=include_unverified,
+            limit=limit,
+        )

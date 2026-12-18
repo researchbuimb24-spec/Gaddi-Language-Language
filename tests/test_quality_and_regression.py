@@ -206,7 +206,7 @@ def test_deduplication_provenance_and_homonyms_in_unified():
     """Verify that unified dictionary preserves all homonym pairs and retains 100% provenance."""
     d = GaddiDictionary(include_unified=True)
     unified = d.get_unified_entries()
-    assert len(unified) == 1925
+    assert len(unified) == 1927
 
     # 1. Verify all 5 genuine homonym groups exist and have homonym_index
     homonym_checks = {

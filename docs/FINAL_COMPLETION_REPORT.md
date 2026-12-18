@@ -12,12 +12,12 @@
 The Gaddi Language Library (`gaddi`) has reached its **final, production-ready release (`v1.0.0`)**. Every component required for computational linguistics, descriptive documentation, multi-script transliteration, dialect filtering, and multilingual lookup across Gaddi (Bharmauri / Gaddiyali) has been fully implemented, synchronized, and verified with zero errors.
 
 ### Core Achievements:
-- **Dictionary Scale:** Exactly **4,350 verified lexical records** and **4,407 semantic senses** across **3,888 unique Devanagari lemmas**.
-- **100% Fallback Resolution:** All **1,207 fallback translation placeholders** (`(अर्थ)`, `(অৰ্থ)`, `(অর্থ)`) have been completely resolved with authentic, verified Hindi, Assamese, and Bengali translations. Exactly **0 placeholders** remain.
-- **Dialect Isolation:** Strict quarantine maintained across **2,418 Chamba/Bharmauri records**, **1,806 Kangra/Palampur records**, and **126 Jammu & Kashmir records**.
-- **Multi-Script Transliteration:** Created `src/gaddi/transliteration.py` with bidirectional transliteration across Devanagari, Roman (IAST & simplified Hunterian), and historical Takri (Unicode block U+11680–U+116CF).
+- **Dictionary Scale:** **4,350 raw lexical records** (**4,324 accepted** + **26 quarantined `needs_review`**, **4,407 semantic senses**) across **3,888 unique Devanagari lemmas**.
+- **Fallback Placeholder Remediation:** All **1,207 fallback translation placeholders** (`(अर्थ)`, `(অৰ্থ)`, `(অর্থ)`) were replaced with editorial Hindi, Assamese, and Bengali translations (**0 placeholders** remain). *Note:* Assamese and Bengali glosses in `dictionary_multilingual.json` are editorial transfer equivalents rather than source-attested forms in Grierson, Bailey, Kumari, or Census sources.
+- **Dialect Isolation & Quarantine:** Accepted multilingual records comprise **2,409 Chamba/Bharmauri** (`+9 needs_review`), **1,789 Kangra/Palampur** (`+17 needs_review`), and **126 Jammu & Kashmir** records. Quarantined `needs_review` records are excluded from public APIs by default (`include_unverified=True` opt-in).
+- **Multi-Script Transliteration:** Created `src/gaddi/transliteration.py` with deterministic conversion between Devanagari, Roman (IAST & simplified Hunterian), and Unicode Takri (`U+11680`–`U+116CF`). *Note:* All `lemma_takri` fields in the lexical datasets remain `null`; Takri outputs are algorithmically generated, not source-attested historical manuscripts.
 - **Public Python API & CLI:** Implemented and tested all high-level dictionary methods (`lookup`, `translate`, `search`, `filter_by_variety`, `filter_by_pos`, `filter_by_evidence_status`, `get_homonyms`) and 29 CLI subcommands.
-- **Quality Assurance:** **178 automated tests** passing (100% pass rate in 23.8s) across 17 test suites; **0 blocking errors** across all datasets in `python -m gaddi.cli validate`.
+- **Quality Assurance:** **188 automated tests** passing (100% pass rate) across 18 test suites; **0 blocking errors** across all datasets in `python -m gaddi.cli validate`.
 - **Package Distribution:** Built clean distribution artifacts (`gaddi-1.0.0-py3-none-any.whl` and `gaddi-1.0.0.tar.gz`) and verified standalone installation and data loading in an isolated environment outside the repository.
 
 ---
@@ -26,12 +26,12 @@ The Gaddi Language Library (`gaddi`) has reached its **final, production-ready r
 
 | Metric | Verified Count | Verification Command / Source |
 | :--- | :---: | :--- |
-| **Total Dictionary Records** | **4,350** | `data/dictionary_multilingual.json` |
+| **Total Dictionary Records** | **4,350 (4,324 accepted / 26 quarantined)** | `data/dictionary_multilingual.json` |
 | **Total Semantic Senses** | **4,407** | Sum of all sense records across entries |
 | **Unique Devanagari Lemmas** | **3,888** | Set of distinct `lemma_devanagari` values |
 | **Fallback Translation Placeholders** | **0** | Grep/check for `(अर्थ)`, `(অৰ্থ)`, `(অর্থ)` |
 | **Resolved Placeholders (Expansion 6)** | **1,207** | 500 in Phase 3 + 707 in Final Build |
-| **Homonym Groups in Multilingual** | **417** | `gaddi.get_homonyms(dataset='multilingual')` |
+| **Homonym Groups in Multilingual** | **415 accepted (417 raw)** | `gaddi.get_homonyms(dataset='multilingual')` |
 | **Primary J&K Lexicon Entries** | **105** | `data/lexicon_jk.json` (Dar & Sheikh 2022) |
 | **J&K Cultural Terms** | **25** | `data/cultural_terms_jk.json` |
 | **Verb Paradigms / Forms** | **160** | `data/verb_paradigms.json` |
@@ -39,8 +39,8 @@ The Gaddi Language Library (`gaddi`) has reached its **final, production-ready r
 | **Numbered Grammar Examples** | **269** | `data/gaddi_examples.json` (Kumari et al. 2026) |
 | **Comparative Word List Entries** | **254** | `data/gaddi_word_list.json` (Appendix II) |
 | **Numeral System Forms** | **138** | `data/gaddi_numerals.json` (Appendix III) |
-| **Synchronized Resource Datasets** | **28** | Byte parity between `data/` and `src/gaddi/resources/` |
-| **Automated Pytest Tests** | **178** | `python -m pytest` (100% passing) |
+| **Synchronized Resource Datasets** | **30** | Byte parity between `data/` and `src/gaddi/resources/` |
+| **Automated Pytest Tests** | **188** | `python -m pytest` (100% passing) |
 | **CLI Validation Errors** | **0** | `python -m gaddi.cli validate` across all files |
 
 ---
@@ -97,14 +97,15 @@ The `gaddi.transliteration` module provides bidirectional conversion across thre
 
 ## 6. Python Package Architecture & Distribution
 
-### Distribution Artifacts in `dist/`:
-- `gaddi-1.0.0-py3-none-any.whl` (1.3 MB)
-- `gaddi-1.0.0.tar.gz` (1.4 MB)
+### Distribution Artifacts:
+Built and verified via `python -m build`:
+- `gaddi-1.0.0-py3-none-any.whl` (~0.9 MB)
+- `gaddi-1.0.0.tar.gz` (~0.9 MB)
 
 ### Standalone Wheel Verification:
-The wheel distribution bundles all 28 resource JSON files in `gaddi/resources/`. When installed into a completely isolated temporary environment with no access to the repository `data/` or `src/` directories:
+The wheel distribution bundles all 30 resource JSON files in `gaddi/resources/` plus `LICENSE` and `DATA-LICENSE.md`. When installed into a completely isolated temporary environment with no access to the repository `data/` or `src/` directories:
 - Successfully imports `gaddi` (version `1.0.0`).
-- Loads all **4,350 multilingual records** directly from the package resources.
+- Loads **4,324 accepted** (**4,350 raw**) multilingual records directly from package resources.
 - Successfully executes headword lookups (`gaddi.lookup('कावी')`).
 - Successfully performs multi-script transliteration (`gaddi.transliterate('गद्दी', 'devanagari', 'latin')` $\rightarrow$ `'gaddī'`).
 

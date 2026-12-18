@@ -43,7 +43,7 @@
       "Lord Shiva / Manimahesh Kailash"
     ],
     "source_id": "chakraborty_2024",
-    "source_citation": "Chakraborty (2024), Section: Manimahesh Pilgrimage; Shashi (1977); PLSI Vol. 12 (2014)",
+    "source_citation": "Chakraborty (2024), Section: Manimahesh Pilgrimage; Shashi (1977)",
     "evidence_status": "verified_traditional",
     "metadata": {
       "altitude_meters": 4080,
@@ -91,8 +91,8 @@
       "Lord Shiva"
     ],
     "source_id": "plsi_vol12_2014",
-    "source_citation": "PLSI Vol. 12 (2014), p. 122; Shashi (1977)",
-    "evidence_status": "verified_traditional",
+    "source_citation": "PLSI Vol. 12 (2014), p. 122; Shashi (1977) [UNVERIFIED PLSI Vol. 12 citation: Gaddi omitted from PLSI Vol. 12 (J&K); PLSI HP Vol. 11 not locally staged]",
+    "evidence_status": "needs_review",
     "metadata": {
       "season": "autumn",
       "transhumance_stage": "return_from_alpine_meadows"
@@ -115,7 +115,7 @@
       "Raghunath / Shiva"
     ],
     "source_id": "shashi_1977",
-    "source_citation": "Shashi (1977), pp. 75-77; PLSI Vol. 12 (2014)",
+    "source_citation": "Shashi (1977), pp. 75-77",
     "evidence_status": "verified_traditional",
     "metadata": {
       "historic_venue": "Chamba Chaugan",

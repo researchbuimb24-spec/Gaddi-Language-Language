@@ -62,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     search_parser.add_argument("query", help="Word, phrase, or gloss to look up.")
     search_parser.add_argument("--jk-only", action="store_true", help="Restrict results strictly to J&K varieties.")
     search_parser.add_argument("--no-comparative", action="store_true", help="Exclude comparative HP entries.")
+    search_parser.add_argument("--include-unverified", action="store_true", help="Include quarantined/unverified entries (e.g. needs_review) for research audit.")
     search_parser.add_argument("--data", help="Optional path to custom JSON dictionary file.")
 
     # translate
@@ -91,6 +92,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Include comparative Himachal Pradesh baseline data if no J&K translation is attested.",
     )
+    translate_parser.add_argument(
+        "--include-unverified",
+        action="store_true",
+        help="Include quarantined/unverified entries (e.g. needs_review) for research audit.",
+    )
     translate_parser.add_argument("--data", help="Optional path to custom JSON dictionary file.")
 
     # export
@@ -104,6 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Export format (json [default] or csv).",
     )
     export_parser.add_argument("--jk-only", action="store_true", help="Export only verified J&K entries.")
+    export_parser.add_argument("--include-unverified", action="store_true", help="Include quarantined/unverified entries in export.")
 
     # word-list (Appendix II)
     wl_parser = subparsers.add_parser("word-list", aliases=["words", "comparative-words"], help="Browse/search 254 basic word list items or filter by topic category.")
@@ -147,6 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
     # compare
     compare_parser = subparsers.add_parser("compare", aliases=["compare-varieties"], help="Compare a headword across registered varieties, segregating J&K from HP evidence.")
     compare_parser.add_argument("headword", help="Headword or term to compare across varieties.")
+    compare_parser.add_argument("--include-unverified", action="store_true", help="Include quarantined/unverified entries for research audit.")
 
     # stories
     stories_parser = subparsers.add_parser("stories", help="List and search documented Gaddi folk tales and legends.")
@@ -195,6 +203,7 @@ def build_parser() -> argparse.ArgumentParser:
     dict_parser.add_argument("--variety", "-v", help="Filter by variety ID (hp_kangra_palampur, hp_chamba_bharmaur, jk_doda_bhadarwah).")
     dict_parser.add_argument("--search", "-s", help="Search across headwords, IPA, and all translations (EN/HI/AS/BN).")
     dict_parser.add_argument("--id", help="Lookup a specific entry by unique ID (e.g. gaddi-dict-0001).")
+    dict_parser.add_argument("--include-unverified", action="store_true", help="Include quarantined/unverified entries (e.g. needs_review) for research audit.")
     dict_parser.add_argument("--json", action="store_true", help="Output entries in JSON format.")
 
     # morphology
@@ -237,6 +246,39 @@ def build_parser() -> argparse.ArgumentParser:
     trans_parser.add_argument("--from-script", "-f", default="devanagari", choices=["devanagari", "latin", "roman", "takri"], help="Source script (default: devanagari).")
     trans_parser.add_argument("--to-script", "-t", default="latin", choices=["devanagari", "latin", "roman", "takri"], help="Target script (default: latin).")
     trans_parser.add_argument("--scheme", "-s", default="iast", choices=["iast", "simple"], help="Roman transliteration scheme (default: iast).")
+
+    # db (SQLite + FTS5)
+    db_parser = subparsers.add_parser("db", help="Manage and query the canonical Gaddi SQLite + FTS5 database.")
+    db_sub = db_parser.add_subparsers(dest="db_subcommand", help="Database operation.")
+
+    db_build_p = db_sub.add_parser("build", help="Build or rebuild SQLite database deterministically from canonical JSON.")
+    db_build_p.add_argument("--output", "-o", help="Optional custom output SQLite database path.")
+    db_build_p.add_argument("--data-dir", help="Optional canonical JSON directory.")
+    db_build_p.add_argument("--no-sync-packaged", action="store_true", help="Do not update packaged resources/gaddi.db copy.")
+    db_build_p.add_argument("--json", action="store_true", help="Output result as JSON.")
+
+    db_check_p = db_sub.add_parser("check", help="Check SQLite database existence, foreign keys, and canonical JSON sync.")
+    db_check_p.add_argument("--path", "-p", help="Optional SQLite database path.")
+    db_check_p.add_argument("--data-dir", help="Optional canonical JSON directory.")
+    db_check_p.add_argument("--json", action="store_true", help="Output result as JSON.")
+
+    db_search_p = db_sub.add_parser("search", help="Search the synced SQLite FTS5 index.")
+    db_search_p.add_argument("query", help="Search query across Devanagari, Roman, EN, HI, UR, AS, or BN.")
+    db_search_p.add_argument("--dataset", help="Filter dataset (multilingual, unified, vocabulary, jk_lexical, jk_cultural, comparative).")
+    db_search_p.add_argument("--variety", "-v", help="Filter variety_id (e.g. jk_doda_bhadarwah, hp_chamba_bharmaur).")
+    db_search_p.add_argument("--jk-only", action="store_true", help="Restrict results to Jammu & Kashmir varieties.")
+    db_search_p.add_argument("--domain", help="Filter semantic domain.")
+    db_search_p.add_argument("--pos", help="Filter part of speech.")
+    db_search_p.add_argument("--lang", choices=["en", "hi", "ur", "as", "bn", "gaddi"], help="Scope FTS5 search to a specific language.")
+    db_search_p.add_argument("--prefix", action="store_true", help="Enable FTS5 prefix token matching.")
+    db_search_p.add_argument("--include-unverified", action="store_true", help="Include quarantined needs_review/disputed/unverified records.")
+    db_search_p.add_argument("--limit", type=int, default=20, help="Maximum number of results (default: 20).")
+    db_search_p.add_argument("--path", "-p", help="Optional SQLite database path.")
+    db_search_p.add_argument("--json", action="store_true", help="Output results as JSON.")
+
+    db_stats_p = db_sub.add_parser("stats", help="Inspect SQLite database counts and metadata.")
+    db_stats_p.add_argument("--path", "-p", help="Optional SQLite database path.")
+    db_stats_p.add_argument("--json", action="store_true", help="Output statistics as JSON.")
 
     return parser
 
@@ -539,6 +581,7 @@ def cmd_search(
     jk_only: bool,
     no_comparative: bool,
     data_path: Optional[str],
+    include_unverified: bool = False,
 ) -> int:
     d = GaddiDictionary()
     if data_path:
@@ -546,7 +589,12 @@ def cmd_search(
         print(f"Loaded {count} additional entries from {data_path}.")
 
     include_comp = not (jk_only or no_comparative)
-    results = d.search(query, jk_only=jk_only, include_comparative=include_comp)
+    results = d.search(
+        query,
+        jk_only=jk_only,
+        include_comparative=include_comp,
+        include_unverified=include_unverified,
+    )
 
     print(f"Search Query: '{query}' (Results: {len(results)})")
     if not results:
@@ -565,6 +613,7 @@ def cmd_translate(
     include_cultural: bool,
     data_path: Optional[str],
     to_lang: Optional[str] = None,
+    include_unverified: bool = False,
 ) -> int:
     d = GaddiDictionary()
     if data_path:
@@ -578,6 +627,7 @@ def cmd_translate(
             target=to_lang,
             allow_comparative=True,
             include_cultural=True,
+            include_unverified=include_unverified,
         )
     else:
         results = d.translate(
@@ -586,6 +636,7 @@ def cmd_translate(
             jk_only=not include_comparative,
             allow_comparative=include_comparative,
             include_cultural=include_cultural,
+            include_unverified=include_unverified,
         )
 
     lang_names = {
@@ -621,9 +672,12 @@ def cmd_export(
     output_path: Optional[str],
     format_type: str,
     jk_only: bool,
+    include_unverified: bool = False,
 ) -> int:
     d = GaddiDictionary()
-    entries = d.get_jk_entries() if jk_only else d._entries
+    entries = d.get_jk_entries(include_unverified=include_unverified) if jk_only else [
+        e for e in d._entries if include_unverified or not d._is_unverified(e)
+    ]
 
     if format_type == "json":
         data = [e.to_dict() for e in entries]
@@ -945,9 +999,9 @@ def cmd_references(search_query: Optional[str] = None, as_json: bool = False) ->
     return 0
 
 
-def cmd_compare(headword: str) -> int:
+def cmd_compare(headword: str, include_unverified: bool = False) -> int:
     d = GaddiDictionary()
-    res = d.compare_varieties(headword)
+    res = d.compare_varieties(headword, include_unverified=include_unverified)
     print(f"=== Variety Comparison: '{headword}' ===")
     print(f"Total Matches Found: {res['total_matches']}\n")
 
@@ -1212,13 +1266,22 @@ def cmd_dictionary(
     search_query: Optional[str] = None,
     entry_id: Optional[str] = None,
     as_json: bool = False,
+    include_unverified: bool = False,
 ) -> int:
     from gaddi.dictionary import GaddiDictionary
     d = GaddiDictionary()
     if entry_id:
-        entry = d.get_multilingual_by_id(entry_id)
+        entry = d.get_multilingual_by_id(entry_id, include_unverified=include_unverified)
         if not entry:
-            print(f"No multilingual entry found with ID '{entry_id}'.", file=sys.stderr)
+            raw_entry = d.get_multilingual_by_id(entry_id, include_unverified=True)
+            if raw_entry is not None and not include_unverified:
+                print(
+                    f"Entry '{entry_id}' is quarantined (status: '{raw_entry.evidence_status}'). "
+                    "Pass --include-unverified for research inspection.",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"No multilingual entry found with ID '{entry_id}'.", file=sys.stderr)
             return 1
         if as_json:
             print(json.dumps(entry.to_dict(), indent=2, ensure_ascii=False))
@@ -1226,7 +1289,12 @@ def cmd_dictionary(
             _print_entry(entry)
         return 0
 
-    items = d.search_multilingual(query=search_query or "", domain=domain, variety_id=variety_id)
+    items = d.search_multilingual(
+        query=search_query or "",
+        domain=domain,
+        variety_id=variety_id,
+        include_unverified=include_unverified,
+    )
     if as_json:
         print(json.dumps([e.to_dict() for e in items], indent=2, ensure_ascii=False))
         return 0
@@ -1369,11 +1437,121 @@ def cmd_transliterate(
     scheme: str = "iast",
 ) -> int:
     """Execute command-line transliteration between scripts."""
-    from gaddi.transliteration import transliterate
+    from gaddi.transliteration import TAKRI_PROVENANCE_NOTE, transliterate
 
     result = transliterate(text, from_script=from_script, to_script=to_script, scheme=scheme)
     print(result)
+    if to_script.lower().strip() in ("takri", "takr"):
+        print(f"Note: {TAKRI_PROVENANCE_NOTE}", file=sys.stderr)
     return 0
+
+
+def cmd_db(subcommand: Optional[str], **kwargs: Any) -> int:
+    """Execute SQLite + FTS5 database CLI subcommands."""
+    from gaddi.database import (
+        DatabaseNotFoundError,
+        DatabaseOutOfSyncError,
+        GaddiDatabase,
+        build_database,
+        check_database_sync,
+    )
+
+    as_json = bool(kwargs.get("as_json", kwargs.get("json", False)))
+    db_path = kwargs.get("output") or kwargs.get("path")
+    data_dir = kwargs.get("data_dir")
+
+    try:
+        if subcommand == "build":
+            res = build_database(
+                db_path=db_path,
+                data_dir=data_dir,
+                sync_packaged_copy=not bool(kwargs.get("no_sync_packaged", False)),
+            )
+            if as_json:
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+            else:
+                print(f"Built Gaddi SQLite/FTS5 database at: {res['db_path']}")
+                print(f"  Schema version:    {res['schema_version']}")
+                print(f"  Canonical digest:  {res['canonical_digest']}")
+                print(f"  Entries:           {res['total_entries']} total ({res['accepted_entries']} accepted, {res['quarantined_entries']} quarantined)")
+                print(f"  Senses:            {res['total_senses']}")
+                print(f"  Attestations:      {res['total_attestations']}")
+            return 0
+
+        if subcommand == "check":
+            res = check_database_sync(db_path=db_path, data_dir=data_dir)
+            if as_json:
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+            else:
+                status_str = "IN SYNC" if res["is_synced"] else "OUT OF SYNC"
+                print(f"Database Check [{status_str}]: {res['db_path']}")
+                print(f"  Stored digest:     {res['stored_digest']}")
+                print(f"  Expected digest:   {res['expected_digest']}")
+                print(f"  FK violations:     {res['foreign_key_issues']}")
+            return 0 if res["is_synced"] else 1
+
+        if subcommand == "stats":
+            db = GaddiDatabase(db_path=db_path, data_dir=data_dir, check_sync=True)
+            stats = db.get_stats()
+            if as_json:
+                print(json.dumps(stats, indent=2, ensure_ascii=False))
+            else:
+                print(f"=== Gaddi SQLite/FTS5 Statistics ({stats['db_path']}) ===")
+                print(f"  Schema Version:    {stats['schema_version']}")
+                print(f"  Total Entries:     {stats['total_entries']} ({stats['accepted_entries']} accepted, {stats['quarantined_entries']} quarantined)")
+                print(f"  Total Senses:      {stats['total_senses']}")
+                print(f"  Total Attestations:{stats['total_attestations']}")
+                print(f"  By Dataset:        {stats['by_dataset']}")
+            return 0
+
+        if subcommand == "search":
+            include_unverified = bool(kwargs.get("include_unverified", False))
+            if include_unverified:
+                print(
+                    "Note: --include-unverified enabled; results may include quarantined unverified records.",
+                    file=sys.stderr,
+                )
+            db = GaddiDatabase(db_path=db_path, data_dir=data_dir, check_sync=True)
+            scored = db.search_with_scores(
+                kwargs.get("query", ""),
+                dataset=kwargs.get("dataset"),
+                variety_id=kwargs.get("variety"),
+                jk_only=bool(kwargs.get("jk_only", False)),
+                domain=kwargs.get("domain"),
+                pos=kwargs.get("pos"),
+                lang=kwargs.get("lang"),
+                prefix=bool(kwargs.get("prefix", False)),
+                include_unverified=include_unverified,
+                limit=int(kwargs.get("limit", 20)),
+            )
+            if as_json:
+                payload = [
+                    {
+                        "bm25_score": item["bm25_score"],
+                        "entry": item["entry"].to_dict(),
+                    }
+                    for item in scored
+                ]
+                print(json.dumps(payload, indent=2, ensure_ascii=False))
+            else:
+                print(f"\n=== SQLite FTS5 Search: '{kwargs.get('query', '')}' ({len(scored)} matches) ===\n")
+                for item in scored:
+                    e = item["entry"]
+                    cite = (
+                        f"{e.attestations[0].source_id} ({e.attestations[0].page_or_section})"
+                        if e.attestations
+                        else "No citation"
+                    )
+                    gloss = e.senses[0].definition_en if e.senses else ""
+                    print(f"  • [{e.id}] {e.lemma_devanagari} ({e.variety_id}, {e.evidence_status}) -> {gloss}")
+                    print(f"    Source: {cite} | BM25: {item['bm25_score']:.4f}")
+            return 0
+
+        print(f"Unknown db subcommand '{subcommand}'. Use --help for usage.", file=sys.stderr)
+        return 1
+    except (DatabaseNotFoundError, DatabaseOutOfSyncError, ValueError) as exc:
+        print(f"Database error: {exc}", file=sys.stderr)
+        return 1
 
 
 def main() -> None:
@@ -1401,7 +1579,7 @@ def main() -> None:
     elif args.command == "vocabulary":
         sys.exit(cmd_vocabulary(getattr(args, "domain", None), getattr(args, "search", None), getattr(args, "json", False)))
     elif args.command == "dictionary":
-        sys.exit(cmd_dictionary(getattr(args, "domain", None), getattr(args, "variety", None), getattr(args, "search", None), getattr(args, "id", None), getattr(args, "json", False)))
+        sys.exit(cmd_dictionary(getattr(args, "domain", None), getattr(args, "variety", None), getattr(args, "search", None), getattr(args, "id", None), getattr(args, "json", False), include_unverified=getattr(args, "include_unverified", False)))
     elif args.command == "info":
         sys.exit(cmd_info())
     elif args.command == "sources":
@@ -1415,15 +1593,15 @@ def main() -> None:
     elif args.command == "validate":
         sys.exit(cmd_validate(args.file))
     elif args.command == "search":
-        sys.exit(cmd_search(args.query, args.jk_only, args.no_comparative, args.data))
+        sys.exit(cmd_search(args.query, args.jk_only, args.no_comparative, args.data, include_unverified=getattr(args, "include_unverified", False)))
     elif args.command == "translate":
-        sys.exit(cmd_translate(args.query, args.from_lang, args.include_comparative, args.include_cultural, args.data, to_lang=getattr(args, "to_lang", None)))
+        sys.exit(cmd_translate(args.query, args.from_lang, args.include_comparative, args.include_cultural, args.data, to_lang=getattr(args, "to_lang", None), include_unverified=getattr(args, "include_unverified", False)))
     elif args.command == "export":
-        sys.exit(cmd_export(args.output, args.format, args.jk_only))
+        sys.exit(cmd_export(args.output, args.format, args.jk_only, include_unverified=getattr(args, "include_unverified", False)))
     elif args.command in ("word-list", "words", "comparative-words"):
         sys.exit(cmd_word_list(args.search, args.pos, args.limit, args.all, args.json, category_filter=getattr(args, "category", None)))
     elif args.command in ("compare", "compare-varieties"):
-        sys.exit(cmd_compare(args.headword))
+        sys.exit(cmd_compare(args.headword, include_unverified=getattr(args, "include_unverified", False)))
     elif args.command == "sync":
         sys.exit(cmd_sync(args.check))
     elif args.command in ("stats", "statistics"):
@@ -1440,6 +1618,27 @@ def main() -> None:
         sys.exit(cmd_references(args.search, args.json))
     elif args.command == "transliterate":
         sys.exit(cmd_transliterate(args.text, from_script=args.from_script, to_script=args.to_script, scheme=args.scheme))
+    elif args.command == "db":
+        sys.exit(
+            cmd_db(
+                getattr(args, "db_subcommand", None),
+                output=getattr(args, "output", None),
+                path=getattr(args, "path", None),
+                data_dir=getattr(args, "data_dir", None),
+                no_sync_packaged=getattr(args, "no_sync_packaged", False),
+                query=getattr(args, "query", ""),
+                dataset=getattr(args, "dataset", None),
+                variety=getattr(args, "variety", None),
+                jk_only=getattr(args, "jk_only", False),
+                domain=getattr(args, "domain", None),
+                pos=getattr(args, "pos", None),
+                lang=getattr(args, "lang", None),
+                prefix=getattr(args, "prefix", False),
+                include_unverified=getattr(args, "include_unverified", False),
+                limit=getattr(args, "limit", 20),
+                json=getattr(args, "json", False),
+            )
+        )
     else:
         parser.print_help()
         sys.exit(1)

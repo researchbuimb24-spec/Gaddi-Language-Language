@@ -27,7 +27,7 @@ def test_zero_fallback_placeholders_in_canonical_dictionary():
     with open(data_file, "r", encoding="utf-8") as f:
         entries = json.load(f)
 
-    assert len(entries) == 4350
+    assert len(entries) == 4352
 
     fallback_matches = []
     for e in entries:
@@ -96,26 +96,28 @@ def test_language_lookup_helpers():
 
 def test_filtering_analytics_helpers():
     """Verify filter_by_variety, filter_by_pos, filter_by_evidence_status on multilingual dataset."""
-    # Variety filtering on multilingual dataset
+    # Variety filtering on multilingual dataset (accepted by default; raw with include_unverified=True)
     bharmaur = gaddi.filter_by_variety("hp_chamba_bharmaur", dataset="multilingual")
-    assert len(bharmaur) == 2418
+    assert len(bharmaur) == 2280
+    assert len(gaddi.filter_by_variety("hp_chamba_bharmaur", dataset="multilingual", include_unverified=True)) == 2291
 
     kangra = gaddi.filter_by_variety("hp_kangra_palampur", dataset="multilingual")
-    assert len(kangra) == 1806
+    assert len(kangra) == 1054
+    assert len(gaddi.filter_by_variety("hp_kangra_palampur", dataset="multilingual", include_unverified=True)) == 1071
 
     jk = gaddi.filter_by_variety("jk_doda_bhadarwah", dataset="multilingual")
-    assert len(jk) == 126
+    assert len(jk) == 133
 
     # Part of speech filtering
     nouns = gaddi.filter_by_pos("noun", dataset="multilingual")
-    assert len(nouns) > 2000
+    assert len(nouns) > 1500
 
     verbs = gaddi.filter_by_pos("verb", dataset="multilingual")
     assert len(verbs) > 100
 
     # Evidence status filtering
     doc_other = gaddi.filter_by_evidence_status("documented_other_variety", dataset="multilingual")
-    assert len(doc_other) == 616
+    assert len(doc_other) == 610
 
 
 def test_homonyms_discovery():

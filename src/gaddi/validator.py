@@ -234,6 +234,47 @@ class GaddiValidator:
                         )
                     )
 
+        # Provenance guardrail 4: Census 2011 demographic ID must not carry LSI 2023 citations
+        for idx, att in enumerate(entry.attestations):
+            pos = att.page_or_section or ""
+            if att.source_id == "census_2011" and "census2023himachal" in pos:
+                errors.append(
+                    ValidationError(
+                        entry.id,
+                        f"attestations[{idx}].source_id",
+                        "Census 2023 LSI Himachal citation cannot be attributed to 'census_2011'.",
+                    )
+                )
+            if att.source_id == "plsi_vol12_2014" and entry.evidence_status != EvidenceStatus.NEEDS_REVIEW.value:
+                errors.append(
+                    ValidationError(
+                        entry.id,
+                        "evidence_status",
+                        "Entry citing 'plsi_vol12_2014' (which omits Gaddi) must be quarantined as 'needs_review'.",
+                    )
+                )
+
+        # Provenance guardrail 5: Editorial AS/BN equivalents cannot be marked source_attested
+        for idx, sense in enumerate(entry.senses):
+            if (sense.definition_as or sense.definition_bn) and sense.translation_status == EvidenceStatus.SOURCE_ATTESTED.value:
+                errors.append(
+                    ValidationError(
+                        entry.id,
+                        f"senses[{idx}].translation_status",
+                        "Sense with editorial AS/BN translations cannot claim 'source_attested' translation_status.",
+                    )
+                )
+            tp = getattr(sense, "translation_provenance", None) or {}
+            for lang_field in ("definition_as", "definition_bn", "definition_hi"):
+                if tp.get(lang_field) == "source_attested":
+                    errors.append(
+                        ValidationError(
+                            entry.id,
+                            f"senses[{idx}].translation_provenance.{lang_field}",
+                            f"Field '{lang_field}' cannot be marked 'source_attested' without primary-source attestation.",
+                        )
+                    )
+
         return errors
 
     def check_warnings(self, entry: LexicalEntry) -> List[ValidationWarning]:

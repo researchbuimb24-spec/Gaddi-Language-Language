@@ -3,10 +3,10 @@
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/Software%20License-MIT-green.svg)](LICENSE)
 [![Data Terms: Audited Provenance](https://img.shields.io/badge/Data%20Terms-Audited%20Provenance-orange.svg)](DATA-LICENSE.md)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
-[![Tests](https://img.shields.io/badge/tests-178%20passed-brightgreen.svg)]()
-[![Dictionary Entries](https://img.shields.io/badge/dictionary-4%2C350%20entries%20%7C%204%2C407%20senses-blue.svg)]()
-[![Translation Status](https://img.shields.io/badge/translations-100%25%20verified%20%280%20fallbacks%29-brightgreen.svg)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)]()
+[![Tests](https://img.shields.io/badge/tests-200%20passed-brightgreen.svg)]()
+[![Dictionary Entries](https://img.shields.io/badge/dictionary-3%2C584%20accepted%20%284%2C352%20raw%29%20%7C%204%2C409%20senses-blue.svg)]()
+[![Translation Provenance](https://img.shields.io/badge/provenance-field--level%20tracked%20%280%20fallbacks%29-brightgreen.svg)]()
 
 A computational linguistics and language-documentation Python library for the **Gaddi language (*Bharmauri / Gaddiyali*) as spoken in Jammu & Kashmir (J&K), India**, with rigorously quarantined comparative baselines from Himachal Pradesh.
 
@@ -29,14 +29,14 @@ The primary objective of this project is to build an accurate, searchable, and a
 
 ## 2. Dataset Scale & Inventory
 
-The repository maintains **28 fully synchronized datasets** between `data/` and `src/gaddi/resources/`:
+The repository maintains **30 synchronized JSON datasets** between `data/` and `src/gaddi/resources/`:
 
 | Dataset | Scope / Description | Entries / Scale | Provenance & Source |
 | :--- | :--- | :---: | :--- |
-| `data/dictionary_multilingual.json` | Comprehensive 4-language multilingual dictionary (EN, HI, AS, BN) | **4,350 records (4,407 senses)** | Census 2023, Grierson (1916), Dar & Sheikh (2022), Bailey (1908), Kumari (2026) |
+| `data/dictionary_multilingual.json` | Comprehensive 4-language multilingual dictionary (EN, HI, AS, BN) | **3,584 accepted / 4,352 raw (4,409 senses)** | Census 2023, Kumari (2026), Grierson (1916/1928), Dar & Sheikh (2022), Bailey (1908) |
 | `data/verb_paradigms.json` | Verb morphology, TAM paradigms, causatives, negation | **160 records** | Mehta (2019, CC BY 4.0), Kumari et al. (2026, CC BY-NC 4.0) |
-| `data/dictionary_unified.json` | Unified multi-script search database | **1,925 records** | Multi-source (J&K field + comparative HP; 2,470 citations) |
-| `data/vocabulary.json` | Research-expanded vocabulary across 16 domains | **101 records** | Dar & Sheikh (2022), Kumari et al. (2026) |
+| `data/dictionary_unified.json` | Unified multi-script search database | **1,927 records** | Multi-source (J&K field + comparative HP; 2,472 citations) |
+| `data/vocabulary.json` | Research-expanded vocabulary across 16 domains | **91 accepted / 101 raw records** | Dar & Sheikh (2022), Kumari et al. (2026) |
 | `data/lexicon_jk.json` | Primary J&K descriptive linguistic lexicon | **105 records** | Hilal Ahmad Dar & Aejaz Mohammed Sheikh (2022) |
 | `data/cultural_terms_jk.json` | Traditional material & ecological culture | **25 records** | Kumar (2019), Chandar (2024), Chakraborty (2024) |
 | `data/stories.json` | Documented folk tales, legends, and pastoral narratives | **6 records** | Grierson (1916), Kumari et al. (2026), Shashi (1977) |
@@ -59,7 +59,7 @@ The repository maintains **28 fully synchronized datasets** between `data/` and 
 | `data/gaddi_grammar.json` | Documented paradigms, affixes, and markers | 7 sections | Kumari et al. (2026), Mehta (2016, 2021) |
 | `data/gaddi_phonology.json` | Phonemic inventories & tonal descriptions | 6 sections | Kumari et al. (2026), Bailey (1908) |
 | `data/research_leads.json` | Cataloged academic research leads & trackers | **20 leads** | J&K archives, census monographs, field surveys |
-| `data/sources.json` | Controlled bibliographic source registry | **22 sources** | 12 J&K primary, 9 comparative/historical |
+| `data/sources.json` | Controlled bibliographic source registry | **26 sources** | 12 J&K primary, 14 comparative/historical |
 | `data/varieties.json` | Controlled geographic variety catalog | **11 varieties** | 5 J&K varieties, 6 comparative varieties |
 
 ---
@@ -92,55 +92,61 @@ Gaddi-Language-Library/
 │   ├── gaddi_phonology.json    # Phoneme inventory & contrastive pairs
 │   ├── gaddi_grammar.json      # Grammatical paradigms & affix systems
 │   ├── research_leads.json     # Cataloged research leads
-│   ├── sources.json            # 21 registered bibliographic sources
+│   ├── sources.json            # 26 registered bibliographic sources
 │   ├── varieties.json          # 11 registered geographical varieties
 │   ├── seed_corpus.json        # Curated seed corpus
-│   └── source_intake/          # Primary research PDFs (Dar & Sheikh 2022, Grierson LSI, etc.)
+│   ├── gaddi.db                # Canonical SQLite + FTS5 database (6,539 entries)
+│   └── source_intake/          # Staged files: LSI_HIMACHAL_PRADESH.pdf, dar_sheikh_2022.pdf, Jambu JSONs
 ├── docs/
-│   ├── PROJECT_AUDIT.md        # Comprehensive technical & linguistic audit
-│   ├── EXPANSION_RESEARCH_REPORT.md # Provenance remediation and major expansion report
-│   ├── DEDUPLICATION_REVIEW.md # Collision-group and attestation preservation audit
-│   ├── sources_and_bibliography.md     # Bibliographical survey and reliability assessment
-│   ├── VERB_MORPHOLOGY.md              # Grammatical TAM categories, canonical paradigm, and causatives
+│   ├── V1_1_0_RELEASE_REPORT.md        # Final v1.1.0 release & QA report
+│   ├── DATA_PROVENANCE_CORRECTION_REPORT.md # Phases 1-9 provenance remediation report
+│   ├── SQLITE_FTS5_GUIDE.md            # SQLite schema, FTS5 tokenization, and query guide
+│   ├── SOURCE_INVENTORY.md             # Complete 26-source inventory & evidence policy
+│   ├── SOURCE_VERIFICATION_BACKLOG.md  # Resolved & open source verification backlog
+│   ├── SOURCE_ACQUISITION_REPORT.md    # Authoritative acquisition status report
+│   ├── DICTIONARY_EXPANSION_AUDIT.md   # Expansion audit & post-remediation summary
+│   ├── PROJECT_AUDIT.md                # Technical & linguistic architecture audit
+│   ├── sources_and_bibliography.md     # Bibliographical survey and local intake status
+│   ├── VERB_MORPHOLOGY.md              # Grammatical TAM categories & paradigms
 │   ├── jk_gaddi_linguistic_profile.md  # Detailed profile of J&K Gaddi & research gaps
-│   ├── jk_gaddi_primary_linguistic_sources.md # Source analysis & citations
-│   ├── architecture_and_provenance_spec.md # Technical schema and validation engine specs
-│   └── dataset_strategy_and_roadmap.md # Phased acquisition and field validation plan
-├── scratch/                    # Data extraction, audit, and verification scripts
+│   └── architecture_and_provenance_spec.md # Schema & validation engine specification
 ├── src/
 │   └── gaddi/
-│       ├── __init__.py         # Package exports & public API
-│       ├── models.py           # Dataclasses (LexicalEntry, OralTradition, Deity, Festival, etc.)
+│       ├── __init__.py         # Package exports & v1.1.0 public API
+│       ├── models.py           # Dataclasses (LexicalEntry, Sense with translation_provenance, etc.)
 │       ├── registry.py         # Controlled SourceRegistry and VarietyRegistry
-│       ├── validator.py        # Strict provenance and anti-conflation validation engine
-│       ├── dictionary.py       # Multi-script search & priority translation engine
+│       ├── validator.py        # Strict provenance & anti-conflation validation engine
+│       ├── dictionary.py       # Multi-script search, quarantine, & priority translation engine
+│       ├── database.py         # SQLite relational store & FTS5 search index
 │       ├── oral_heritage.py    # Stories, songs, proverbs, and oral history registry
 │       ├── culture.py          # Deities, festivals, cultural heritage, and media registry
 │       ├── grammar.py          # Documented grammatical paradigms & case markers
 │       ├── morphology.py       # Verb morphology & grammatical paradigms registry
 │       ├── transliteration.py  # Devanagari, Roman (IAST/simple), and Takri transliteration
 │       ├── sync.py             # Authoritative data/ vs packaged resources/ synchronization
-│       ├── cli.py              # Command-line interface with 29 subcommands
-│       └── resources/          # 28 packaged internal synchronized JSON datasets
+│       ├── cli.py              # CLI with 30 subcommands (incl. db build/check/search/stats)
+│       └── resources/          # 30 synchronized JSON datasets + packaged gaddi.db
 └── tests/
-    ├── test_api.py             # Public API integration tests
-    ├── test_audit.py           # Evidence quarantine & census distinction tests
-    ├── test_cli.py             # CLI command suite tests
-    ├── test_dictionary.py      # Multi-language translation & search tests
-    ├── test_dictionary_multilingual.py # Multilingual dictionary & 4-language coverage tests
-    ├── test_final_build_features.py    # Production build features & homonym discovery tests
-    ├── test_grammar.py         # Grammatical paradigm and citation tests
-    ├── test_jk_expansion.py    # J&K field lexicon & kinship tests
-    ├── test_kumari_2026_extraction.py # Monograph datasets & synchronization tests
-    ├── test_models.py          # Data model serialization and immutability tests
-    ├── test_morphology.py      # Verb morphology & TAM paradigm tests
-    ├── test_oral_heritage_and_culture.py # Oral heritage, deities, and culture tests
-    ├── test_quality_and_regression.py # Synchronization, homonym, and Group 19 item tests
-    ├── test_registry.py        # Source & variety registry integrity tests
-    ├── test_research_leads.py  # Research leads & intake safeguard tests
-    ├── test_transliteration.py # Devanagari, Roman IAST, and Takri transliteration tests
-    ├── test_unified_expansion.py # Search ranking & diacritic tolerance tests
-    └── test_validator.py       # Validation engine & conflation-rejection tests
+    ├── test_api.py
+    ├── test_audit.py
+    ├── test_cli.py
+    ├── test_database_fts5_and_v110.py  # v1.1.0 additions & SQLite/FTS5 suite
+    ├── test_dictionary.py
+    ├── test_dictionary_multilingual.py
+    ├── test_final_build_features.py
+    ├── test_grammar.py
+    ├── test_jk_expansion.py
+    ├── test_kumari_2026_extraction.py
+    ├── test_models.py
+    ├── test_morphology.py
+    ├── test_oral_heritage_and_culture.py
+    ├── test_quality_and_regression.py
+    ├── test_quarantine_and_provenance.py # Quarantine, Census, PLSI, dialect & IPA tests
+    ├── test_registry.py
+    ├── test_research_leads.py
+    ├── test_transliteration.py
+    ├── test_unified_expansion.py
+    └── test_validator.py
 ```
 
 ---
@@ -221,10 +227,15 @@ res = gaddi.transliterate("गद्दी", from_script="devanagari", to_script
 # -------------------------------------------------------------------------
 # 3. Dialect, Part-of-Speech, and Evidence Filtering
 # -------------------------------------------------------------------------
-# Strict variety isolation (Bharmauri, Kangri, J&K Gaddi)
-bharmaur_entries = gaddi.filter_by_variety("hp_chamba_bharmaur", dataset="multilingual")  # 2,418 entries
-kangra_entries = gaddi.filter_by_variety("hp_kangra_palampur", dataset="multilingual")    # 1,806 entries
-jk_entries = gaddi.filter_by_variety("jk_doda_bhadarwah", dataset="multilingual")         # 126 entries
+# Strict variety isolation (accepted entries; pass include_unverified=True for all 4,352 raw entries)
+bharmaur_entries = gaddi.filter_by_variety("hp_chamba_bharmaur", dataset="multilingual")  # 2,280 accepted (2,291 raw)
+kangra_entries = gaddi.filter_by_variety("hp_kangra_palampur", dataset="multilingual")    # 1,054 accepted (1,071 raw)
+jk_entries = gaddi.filter_by_variety("jk_doda_bhadarwah", dataset="multilingual")         # 133 entries (250 accepted J&K total across jk_* varieties)
+
+# Indexed SQLite + FTS5 Search (requires synced gaddi.db; excludes quarantined entries by default)
+db_hits = gaddi.search_database("transplant")           # FTS5 ranked search across Devanagari, Roman, EN/HI/UR/AS/BN
+exact_hits = gaddi.lookup_database("सब")                # Exact multi-script lemma lookup
+db_stats = gaddi.get_database_stats()                   # Counts across all 6,539 indexed entries (5,761 accepted, 778 quarantined)
 
 # Filter by part of speech
 nouns = gaddi.filter_by_pos("noun", dataset="multilingual")
@@ -309,19 +320,25 @@ gaddi validate
 
 ---
 
-## 7. Running Tests
+## 7. Running Tests, Validation, & SQLite/FTS5 Build
 
 ```bash
+python -m gaddi.cli sync --check
+python -m gaddi.cli validate
+python -m gaddi.cli db build
+python -m gaddi.cli db check
 python -m pytest
 ```
 
-All **178 automated tests** pass across 17 test suites (0 failures, 0 errors, 100% green), verifying:
-- **Zero Fallback Placeholders:** 100% of the 1,207 fallback translation placeholders resolved with verified lexical glosses across EN, HI, AS, and BN.
-- **Multilingual Integrity:** 4,350 entries and 4,407 senses completely synchronized between `data/` and `src/gaddi/resources/`.
-- **Transliteration Engine:** Round-trip accuracy between Devanagari, Roman IAST/Hunterian, and Takri script.
-- **Homonym & Dialect Isolation:** Strict isolation between Chamba/Bharmauri (2,418), Kangri/Palampur (1,806), and Jammu & Kashmir (126).
-- **Serialization & CLI:** All 29 CLI subcommands validated with complete argument parsing and execution tests.
-- **Packaging:** Isolated wheel installation and resource bundle verification outside repository.
+All **200 automated tests** pass across 20 test suites (0 failures, 0 errors), verifying:
+- **Zero Fallback Placeholders & Field Provenance:** All 4,409 senses carry field-level `translation_provenance` distinguishing source-attested headwords/English glosses from editorial Hindi, Assamese, and Bengali translations (`0` editorial senses marked `source_attested`).
+- **Multilingual Integrity & Quarantine:** 4,352 multilingual entries (3,584 accepted + 768 quarantined `needs_review`; plus 10 in `vocabulary.json` = 778 total quarantined) and 4,409 senses synchronized between `data/` and `src/gaddi/resources/`.
+- **SQLite & FTS5 Index:** Reproducible relational database (`6,539` entries, `6,668` senses, `7,504` attestations across 6 canonical JSON datasets) with `unicode61 remove_diacritics 0`, BM25 ranking, foreign-key enforcement, canonical SHA-256 sync detection, and strict default quarantine exclusion (see [SQLITE_FTS5_GUIDE.md](docs/SQLITE_FTS5_GUIDE.md)).
+- **Transliteration Engine:** Deterministic Devanagari <-> Roman IAST/Hunterian conversion and algorithmic Devanagari <-> Unicode Takri mapping (output is algorithmically generated, not source-attested historical orthography).
+- **Homonym & Dialect Isolation:** Strict isolation between Chamba/Bharmauri (2,280 accepted / 2,291 raw), Kangra/Palampur (1,054 accepted / 1,071 raw), Jammu & Kashmir (250 accepted / 254 raw across `jk_*`), and unlocated Kangri/comparative entries (`736` raw in `comparative_unlocated`, quarantined by default).
+- **Known Limitations:** Primary texts for `grierson_1916`, `grierson_1928`, `bailey_1908`, `mehta_2019`, `radha_2020`, `kumari_2026` (monograph PDF), and Tier 3 studies remain outside `data/source_intake/`; general Kangri LSI Ch. 2/6 entries (`735`) remain quarantined until comparative arbitration; this library does not claim complete coverage of all Gaddi dialects.
+- **Serialization & CLI:** All 30 CLI subcommands validated with complete argument parsing and execution tests.
+- **Packaging:** Isolated wheel/sdist build with `DATA-LICENSE.md`, 30 canonical JSON datasets, and synced `gaddi.db` resource verification outside repository.
 
 ---
 

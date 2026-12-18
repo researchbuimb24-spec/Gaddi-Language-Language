@@ -226,7 +226,7 @@ The investigation uncovered the exact compositional structure of Jambu's reporte
 2. **`20260911-more-himachal.csv` (507 forms):** Extracted from Census of India / Language Division (2023), *Linguistic Survey of India: Himachal Pradesh*, Comparative Lexicon tables (pp. 1078–1100).
 3. **`20260813-grierson-lsi.csv` (195 forms):** Sir George A. Grierson's standard 1928 LSI vocabulary list for `LSI-GADI`.
 4. **`20260813-pahari.csv` (2 forms):** Regional Pahari comparative forms (`sakhatar` cloth, citing Smith 2022).
-5. **Zoller (2023) / Turner CDIAL cognates (22 forms):** Etymological reflexes from Claus Peter Zoller's *A Grammar and Dictionary of Indus Kohistani* (2023).
+5. **Zoller (2023) / Turner CDIAL cognates (22 forms):** Etymological reflexes referencing Claus Peter Zoller's *Indo-Aryan and the Linguistic History and Prehistory of North India* (2023, Harrassowitz Verlag).
 
 **Finding:** Jambu does not represent an independent fieldwork corpus; rather, it is a secondary aggregation of existing published literature (Kumari 2026, Census 2023 LSI, Grierson 1928, and Zoller 2023), all of which are directly held, audited, and ingested within the Gaddi Language Library.
 
@@ -436,14 +436,14 @@ Expansion 6 represents a landmark qualitative and quantitative expansion of the 
 ### B. Core Milestones Achieved
 
 1. **Phase 1 — Source Integrity & Physical Accessibility Audit:**
-   - Full audit of local primary holdings: Census 2023 LSI HP (`data/source_intake/LSI_HIMACHAL_PRADESH.pdf`, 14.9 MB), Grierson 1916 (`grierson_lsi_vol9_pt4.txt`, 1.8 MB), Bailey 1908 (`bailey_1908_northern_himalayas.txt`, 611 KB), Kumari et al. 2026 (`A_Grammar_of_Gaddi.pdf`, 2.5 MB), Dar & Sheikh 2022 (`dar_sheikh_2022.pdf`, 326 KB).
-   - Non-deposited institutional holdings (`dar_2022_thesis`, `dar_ahmad_2024`, `singh_kumar_2000`) transparently recorded without extracting synthetic data.
+   - Local `data/source_intake/` holdings verified on disk: Census 2023 LSI HP (`LSI_HIMACHAL_PRADESH.pdf`, 14.9 MB), Dar & Sheikh 2022 (`dar_sheikh_2022.pdf`, 326 KB), and Jambu/CDIAL extracts (`jambu_gaddi_raw.json`, `jambu_ga_data.json`).
+   - Extracted/secondary sources whose full source PDFs/books are not staged locally in `data/source_intake/` (`grierson_1916`, `grierson_1928`, `bailey_1908`, `kumari_2026`, `radha_2020`, `dar_2022_thesis`, `dar_ahmad_2024`, `singh_kumar_2000`) are recorded with `verified: false` on their dictionary attestations pending primary inspection.
 
 2. **Phase 2 — Structural Data Quality Refinement (554 Audit Trail Records):**
    - **Phonology Table Cluster Prefixes (116 entries):** Mangled table labels (e.g. `-द्द- सिद्द`, `-ब्न- दब्न`) cleaned to canonical Devanagari lemmas (`सिद्दा`, `दबणा`), moving medial cluster annotations into `phonology_notes`.
    - **Inflected Verbal Phrases (40 entries):** Reclassified from POS `noun` to `phrase`, linking each to canonical base verbs (`होणा`, `मारणा`, `गछणा`) in `editorial_notes`.
    - **Kangri Chapter Citations (379 entries):** Refined Census citations from ambiguous "Chapter 2" to `"Chapter 2 (Kangri section), pp. 235–282"`, matching the published Table of Contents.
-   - **Radha Ethnobotanical Graduation (19 records / 16 distinct lemmas):** Verified wild edible plants (`खोड़`, `कसरौड़`, `गुच्छी`, `फाफरू`, etc.) graduated from `needs_review` to `documented_other_variety`; 29 generic terms retained in `needs_review`.
+   - **Radha Ethnobotanical Reconciliation (45 `radha_2020` records from 49 candidates):** 19 records (16 distinct lemmas, e.g. `खोड़`, `कसरौड़`, `गुच्छी`, `फाफरू`) carry `documented_other_variety`; 26 records (24 distinct lemmas) are quarantined in `needs_review` and excluded by default from public APIs; 4 candidates in `ethnobotanical_candidates_review.json` were omitted (`बड़ी ततोद`, `कैंथ`, `घांदली`) or collapsed (`आईन` / *Urtica dioica L.*).
    - **Homonym Disambiguation (55 collision groups):** Assigned sequential `homonym_index` (1, 2) across colliding lemma/variety/POS tuples, eliminating all 51 validator blocking errors.
    - **Audit Trail:** Machine-readable log preserved in [docs/phase2_audit_trail.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/phase2_audit_trail.json).
 
@@ -472,8 +472,8 @@ Expansion 6 represents a landmark qualitative and quantitative expansion of the 
 | Evidence: `documented_other_variety` | 263 | **616** | **+353** |
 | Evidence: `verified_jk_lexical` | 121 | **126** | **+5** |
 | Evidence: `needs_review` | 26 | **26** | 0 |
-| Senses: `source_attested` | 1,385 | **1,743** | **+358** |
-| Senses: `translation_equivalent` | 2,411 | **2,411** | 0 |
+| Senses: `source_attested` | 1,385 | **1,581** *(162 Grierson senses reclassified to `translation_equivalent`)* | +196 |
+| Senses: `translation_equivalent` | 2,411 | **2,573** | **+162** |
 | Senses: `cross_source_supported` | 179 | **179** | 0 |
 | Senses: `needs_review` | 74 | **74** | 0 |
 
@@ -508,4 +508,15 @@ Expansion 6 represents a landmark qualitative and quantitative expansion of the 
 - **Phase 3 Trail:** [docs/phase3_translation_audit.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/docs/phase3_translation_audit.json) (500 items).
 - **Data File:** [data/dictionary_multilingual.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/data/dictionary_multilingual.json) (4,350 entries).
 - **Package Resource:** [src/gaddi/resources/dictionary_multilingual.json](file:///C:/Users/Hp/Documents/Gaddi-Language-Library/src/gaddi/resources/dictionary_multilingual.json) (4,350 entries).
+
+---
+
+## 8. POST-AUDIT DATA & PROVENANCE REMEDIATION (SUPERSEDING COUNTS)
+
+Following the source-verification and provenance audit (see [DATA_PROVENANCE_CORRECTION_REPORT.md](DATA_PROVENANCE_CORRECTION_REPORT.md)), historical counts reported in Sections 4–7 above are superseded by the verified post-remediation dataset state:
+- **Census IDs:** `336` `dm` and `499` `du` `census_2011` attestations citing `census2023himachal` corrected to `census_2023_lsi` (`verified: true`).
+- **PLSI Vol. 12:** `2` `dm`, `2` `voc`, and `7` cultural/oral records citing `plsi_vol12_2014` quarantined as `needs_review`; `3` spurious suffixes removed.
+- **Dialect Remediation:** `140` Expansion 5 conflated entries restored (`99` `dar_sheikh_2022`, `14` `kumar_2019`, `8` `chakraborty_2024`, `2` `chandar_2024`, `17` HP historical/census); `735` general Kangri LSI Ch. 2/6 entries moved from `hp_kangra_palampur` to `comparative_unlocated` (`needs_review`); J&K/Kumari Sec. 1.1 dialect errors fixed.
+- **v1.1.0 Verified Additions (+2 Bharmauri/Gaddi entries):** Systematic deduplicated audit of `LSI_HIMACHAL_PRADESH.pdf` Chapter 6 (`pp. 1089–1100`: `444` non-empty Bharmauri/Gaddi items already extracted, remaining `55` rows blank/dashed) and Chapter 2 (`pp. 58–119`) yielded `2` non-duplicate primary-attested Ch. 2 additions (`gaddi-dict-4351` / `gaddi-uni-01972` `घिरणा फिरणा` `p. 105`; `gaddi-dict-4352` / `gaddi-uni-01973` `गैरा माँस` `p. 81`).
+- **Accepted vs. Quarantined Counts:** **3,584 accepted** (`2,280` `hp_chamba_bharmaur`, `1,054` `hp_kangra_palampur`, `250` J&K across `jk_*`) + **768 quarantined `needs_review`** = **4,352 raw** entries (`4,409` senses, **0** claiming `source_attested` for AS/BN translations; `translation_equivalent: 4,156`, `cross_source_supported: 179`, `needs_review: 74`; **1,329** verified IPA entries after clearing non-IPA strings from `lemma_ipa`). Note: Section E tables above preserve the pre-remediation snapshot superseded by this section.
 

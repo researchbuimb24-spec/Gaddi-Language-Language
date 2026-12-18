@@ -128,10 +128,11 @@ def test_culture_search():
 
 
 def test_research_expanded_vocabulary():
-    """Verify the 101 research-expanded vocabulary entries across 16 domains."""
+    """Verify the 91 accepted (101 raw, 10 quarantined) research-expanded vocabulary entries."""
     d = GaddiDictionary()
     vocab = d.get_vocabulary_entries()
-    assert len(vocab) == 101
+    assert len(vocab) == 91
+    assert len(d.get_vocabulary_entries(include_unverified=True)) == 101
 
     # Check kinship domain
     kinship = d.get_vocabulary_entries(domain="family_and_kinship")
@@ -147,11 +148,12 @@ def test_research_expanded_vocabulary():
     assert trinti is not None
     assert "wife" in trinti.senses[0].definition_en
 
-    # Check pastoral domain
-    pastoral = d.get_vocabulary_entries(domain="pastoral_life")
+    # Check pastoral domain (accepted vs raw including needs_review Kumari Sec 1.1 intro entries)
+    pastoral = d.get_vocabulary_entries(domain="pastoral_life", include_unverified=True)
     assert len(pastoral) >= 8
     puhal = next((e for e in pastoral if e.lemma_devanagari == "पुहाल"), None)
     assert puhal is not None
+    assert puhal.evidence_status == "needs_review"
 
     # Check numbers and measurements from Kumari et al. 2026
     fractions = d.get_vocabulary_entries(domain="numbers_and_measurements")
@@ -204,11 +206,15 @@ def test_top_level_package_api():
     assert len(gaddi.get_festivals()) == 6
     assert len(gaddi.get_cultural_records()) == 7
     assert len(gaddi.get_media_resources()) == 3
-    assert len(gaddi.get_vocabulary_entries()) == 101
+    assert len(gaddi.get_vocabulary_entries()) == 91
+    assert len(gaddi.get_vocabulary_entries(include_unverified=True)) == 101
 
-    results = gaddi.search_vocabulary("ghee")
+    results = gaddi.search_vocabulary("father")
     assert len(results) >= 1
-    assert any("ghee" in s.definition_en.lower() for e in results for s in e.senses)
+    assert any("father" in s.definition_en.lower() for e in results for s in e.senses)
+    # Quarantined Chakraborty (2024) entries containing 'ghee' require explicit opt-in
+    assert gaddi.search_vocabulary("ghee") == []
+    assert len(gaddi.search_vocabulary("ghee", include_unverified=True)) >= 1
 
 
 def test_cli_new_commands(capsys):

@@ -111,6 +111,22 @@
     "notes": "Historical baseline documenting Bharmauri/Gadi in Chamba (pp. 792-795) and comparative standard word lists (pp. 840-949)."
   },
   {
+    "id": "grierson_1928",
+    "title": "Linguistic Survey of India, Vol. I, Part II: Comparative Vocabulary",
+    "authors": [
+      "Sir George Abraham Grierson"
+    ],
+    "year": 1928,
+    "publisher": "Government of India Central Publication Branch, Calcutta",
+    "url": "https://dsal.uchicago.edu/books/lsi/",
+    "license": "Public Domain",
+    "variety_id": "hp_chamba_bharmaur",
+    "credibility_tier": 2,
+    "is_jk_primary": false,
+    "evidence_type": "historical_linguistic_lexical",
+    "notes": "Comparative vocabulary tables (LSI Vol. I, Pt. II, 1928; form prefix GADI-) indexed via Jambu/CLDF; distinct from the 1916 Vol. IX, Pt. IV Gadi grammatical sketch and specimens. Local scan not staged in data/source_intake/."
+  },
+  {
     "id": "bailey_1908",
     "title": "The Languages of the Northern Himalayas: Being Studies in the Grammar of Twenty-Six Himalayan Dialects",
     "authors": [
@@ -299,7 +315,7 @@
     "credibility_tier": 2,
     "is_jk_primary": false,
     "evidence_type": "comparative_regional_survey",
-    "notes": "Official state-level survey. Table of contents verified directly: Gaddi has no dedicated chapter (omitted from J&K volume). However, contains essential comparative chapters on neighboring Western Pahari languages: Bhadrawahi (authored by Dr. P. K. Kaul), Siraji, Kishtawari, Gojri, and Dogri."
+    "notes": "Official state-level survey. Table of contents verified directly: Gaddi has no dedicated chapter (omitted from J&K volume). Contains comparative chapters on neighboring Western Pahari languages: Bhadrawahi (Dr. P. K. Kaul), Siraji, Kishtawari, Gojri, and Dogri. Existing legacy records citing 'plsi_vol12_2014, pp. 112-125' for Gaddi content are erroneous (Gaddi is covered in PLSI Vol. 11: The Languages of Himachal Pradesh, Ch. 7, ed. G. N. Devy & Tobdan, not locally staged) and are flagged as needs_review."
   },
   {
     "id": "dar_sheikh_2022",
@@ -414,33 +430,43 @@
     "id": "radha_2020",
     "title": "Exploration of Wild Edible Plants Used as Food by Gaddis—A Tribal Community of the Western Himalaya",
     "authors": [
-      "Radha",
-      "Sanjeev Kumar",
+      "Arti Thakur",
+      "Somvir Singh",
       "Sunil Puri"
     ],
     "year": 2020,
+    "journal": "The Scientific World Journal",
+    "volume": "2020",
+    "article_id": "6280153",
+    "doi": "10.1155/2020/6280153",
+    "pmcid": "PMC7054805",
+    "pmid": "32148467",
     "variety_id": "hp_chamba_bharmaur",
     "credibility_tier": 3,
     "is_jk_primary": false,
     "evidence_type": "ethnobotanical_fieldwork",
     "access_status": "open_access",
     "license": "CC BY 4.0",
-    "notes": "Ethnobotanical research documenting 49 wild edible plant species with local Gaddi vernacular names in Chamba and Kangra districts of Himachal Pradesh (PMC7054805)."
+    "notes": "Peer-reviewed ethnobotanical study in The Scientific World Journal (2020, Article ID 6280153; DOI: 10.1155/2020/6280153; PMCID: PMC7054805; PMID: 32148467) documenting 49 wild edible plant species with vernacular Gaddi names in Chamba and Kangra districts of Himachal Pradesh. Source ID 'radha_2020' is preserved for backward compatibility while correcting the misattributed author list from Radha et al. (a distinct ethnobotanical team with Sunil Puri) to the actual PMC7054805 authors (Arti Thakur, Somvir Singh, Sunil Puri)."
   },
   {
     "id": "zoller_2023",
-    "title": "A Grammar and Dictionary of Indus Kohistani (with comparative Western Pahari and Gaddi cognates)",
+    "title": "Indo-Aryan and the Linguistic History and Prehistory of North India",
     "authors": [
       "Claus Peter Zoller"
     ],
     "year": 2023,
+    "series": "Neuindische Studien",
+    "volume": 20,
+    "publisher": "Harrassowitz Verlag, Wiesbaden",
+    "isbn": "978-3-447-12014-2 (Print) / 978-3-447-39381-2 (E-Book)",
     "variety_id": "hp_chamba_bharmaur",
     "credibility_tier": 1,
     "is_jk_primary": false,
     "evidence_type": "comparative_linguistics",
-    "access_status": "open_access",
+    "access_status": "catalogue_verified_pages_inaccessible",
     "license": "Academic Research",
-    "notes": "Comprehensive grammar and comparative Indo-Aryan dictionary documenting Gaddi cognates and historical phonology."
+    "notes": "Comparative historical-linguistic monograph published by Harrassowitz Verlag (2023, Neuindische Studien Vol. 20; distinct from Zoller's 2005 A Grammar and Dictionary of Indus Kohistani). Full text is not locally staged in data/source_intake/."
   },
   {
     "id": "singh_kumar_2000",
